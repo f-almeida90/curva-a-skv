@@ -1,8 +1,8 @@
 /* Service worker – Curva A (cache offline). Alterar VERSAO a cada publicação. */
-const VERSAO = 'curvaA-1.1.0';
+const VERSAO = 'curvaA-1.2.0';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
-  'shared/itens.js', 'shared/pdf-modelo.js', 'vendor/jspdf.umd.min.js',
+  'shared/itens.js', 'shared/datas.js',
   'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-500-normal.woff2', 'fonts/ibm-plex-sans-latin-600-normal.woff2',
   'fonts/ibm-plex-sans-condensed-latin-500-normal.woff2', 'fonts/ibm-plex-sans-condensed-latin-600-normal.woff2',
   'fonts/ibm-plex-mono-latin-400-normal.woff2', 'fonts/ibm-plex-mono-latin-500-normal.woff2',

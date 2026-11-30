@@ -105,7 +105,7 @@ main{padding:6px 12px calc(30px + var(--safe-b));max-width:760px;margin:0 auto}
 section.envio{margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 section.envio h4{margin:0 0 4px;font-family:PlexC,sans-serif;font-size:15px}
 section.envio p{margin:0 0 12px;font-size:13px;color:var(--muted)}
-section.envio .in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+section.envio .in{display:grid;grid-template-columns:1fr;gap:8px}
 .seq{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted);user-select:none;-webkit-user-select:none}
 .seq input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;margin:0;transition:.2s;flex:none;cursor:pointer}
 .seq input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.2s}
@@ -177,7 +177,6 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
     <p id="envTxt">Depois de preencher todos os itens, envie a contagem do dia.</p>
     <div class="in">
       <button class="btn pri" id="bCsv">Enviar contagem<small id="sCsv">CSV do dia</small></button>
-      <button class="btn sec" id="bPdf">PDF modelo empresa<small id="sPdf">—</small></button>
     </div>
   </section>
 </main>
@@ -214,7 +213,6 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   <ul>
     <li>Os botões de envio ficam no <b>final da lista</b>.</li>
     <li><b>Enviar contagem</b>: gera o CSV do dia e abre o compartilhamento (e-mail, WhatsApp, Teams…). Todos os itens precisam ter valor ou NC.</li>
-    <li><b>PDF modelo empresa</b>: só fica disponível se <i>este aparelho</i> tiver contado todos os dias da quinzena até a data escolhida. Caso contrário, a comissaria monta o PDF no computador a partir dos CSVs.</li>
     <li>Os arquivos são nomeados pela <b>data da contagem</b>. Reenvios do mesmo dia recebem o final <span class="mono">_r2</span>, <span class="mono">_r3</span>…</li>
   </ul>
   <h3>Importante</h3>
@@ -228,7 +226,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <!-- Cabeçalho -->
 <dialog id="dCab"><div class="sh">
   <h2>Cabeçalho da contagem <button class="iconbtn" data-close>✕</button></h2>
-  <p style="color:var(--muted);font-size:13px;margin:0">Valores usados no cabeçalho do PDF e registrados no CSV. A comissaria confirma o valor final no fechamento.</p>
+  <p style="color:var(--muted);font-size:13px;margin:0">Valores registrados no CSV da contagem. A comissaria confirma o valor final no fechamento.</p>
   <div class="fld"><label for="fPob">Média de POB</label><input id="fPob" inputmode="numeric" placeholder="ex.: 96"></div>
   <div class="fld"><label for="fRancho">Último rancho contabilizado</label><input id="fRancho" type="date"></div>
   <div class="fld"><label>Identificação deste aparelho</label><input id="fAp" disabled></div>
@@ -246,13 +244,12 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <div class="toast" id="toast"></div>
 
 <script src="shared/itens.js"></script>
-<script src="vendor/jspdf.umd.min.js"></script>
-<script src="shared/pdf-modelo.js"></script>
+<script src="shared/datas.js"></script>
 <script>
 (() => {
 'use strict';
-const APP_VER = '1.1.0';
-const C = window.CURVA_A, P = window.CurvaPDF;
+const APP_VER = '1.2.0';
+const C = window.CURVA_A, P = window.CurvaDatas;
 const KEY = 'curvaA.skv.v1';
 const $ = s => document.querySelector(s);
 
@@ -339,7 +336,7 @@ function renderResumo() {
   const p = $('#pSalvo');
   p.textContent = c && c.atualizado ? 'salva ' + c.atualizado.slice(11, 16) : 'nova';
   p.classList.toggle('saved', !!(c && c.atualizado));
-  renderTabs(); renderPdfState();
+  renderTabs();
 }
 function nomeApp(it) { return it.aviso ? it.nome.replace(/\s*(-|\()\s*Somar.*$/i, '') : it.nome; }
 function cardHtml(it) {
@@ -511,48 +508,6 @@ async function enviarCsv() {
   seguir();
 }
 
-/* ---------- PDF (somente aparelho com a quinzena completa) ---------- */
-function diaCompleto(d) {
-  const c = cont(d); if (!c) return false;
-  return C.ITENS.every(it => { const v = c.itens[it.codigo]; return v && (v.nc || (v.q !== null && !Number.isNaN(v.q))); });
-}
-function faltasQuinzena() {
-  const qz = P.quinzena(data);
-  return qz.dias.filter(d => d <= data && !diaCompleto(d));
-}
-function renderPdfState() {
-  const f = faltasQuinzena(), b = $('#bPdf'), s = $('#sPdf');
-  if (f.length === 0) { b.disabled = false; s.textContent = 'quinzena completa neste aparelho'; }
-  else { b.disabled = false; s.textContent = f.length === 1 && f[0] === data ? 'complete a contagem de hoje' : `faltam ${f.length} dia(s) neste aparelho`; }
-  b.dataset.falta = f.length;
-}
-function ultimoValor(dias, cod) {
-  for (let i = dias.length - 1; i >= 0; i--) { const v = val(dias[i], cod); if (v && !v.nc && v.q !== null && !Number.isNaN(v.q)) return v.q; }
-  return null;
-}
-async function gerarPdf() {
-  const f = faltasQuinzena();
-  if (f.length) {
-    return dialogo('PDF indisponível neste aparelho',
-      'Para gerar o PDF no modelo da empresa, este aparelho precisa ter a contagem completa de todos os dias da quinzena até ' + P.br(data) + '. Envie o CSV do dia — a comissaria monta o PDF no computador.',
-      [], [['Entendi', 'sec'], ['Enviar CSV do dia', 'pri', enviarCsv]]);
-  }
-  const qz = P.quinzena(data), qa = P.quinzenaAnterior(qz);
-  const diasQ = qz.dias.filter(d => d <= data);
-  const c = cont(data);
-  const { doc } = P.gerar({
-    dataRef: data, mediaPob: c.pob, ultimoRanchoIso: c.ultimoRancho,
-    valor: (cod, d) => { const v = val(d, cod); return v ? (v.nc ? 'NC' : v.q) : null; },
-    anterior: cod => ultimoValor(qa.dias, cod),
-    atual: cod => ultimoValor(diasQ, cod),
-  });
-  const k = 'pdf:' + data, { n, s } = sufixo(k);
-  const nome = P.nomeArquivo(qz, data, 'pdf').replace('.pdf', s + '.pdf');
-  const file = new File([doc.output('blob')], nome, { type: 'application/pdf' });
-  const ok = await entregar([file], 'Curva A – ' + P.MESES[qz.mes - 1] + ' Q' + qz.q);
-  if (ok) { st.envios[k] = n; salvar(); toast('PDF gerado: ' + nome); }
-}
-
 /* ---------- cabeçalho ---------- */
 function abrirCab() {
   const c = cont(data);
@@ -582,7 +537,6 @@ $('#seq').checked = st.config.seq !== false;
 $('#seq').onchange = e => { st.config.seq = e.target.checked; salvar(); toast(e.target.checked ? 'Preenchimento sequencial ativado' : 'Preenchimento sequencial desativado'); };
 $('#bCab').onclick = abrirCab;
 $('#bCsv').onclick = enviarCsv;
-$('#bPdf').onclick = gerarPdf;
 $('#ver').textContent = 'App ' + APP_VER + ' · lista v' + C.VERSAO_LISTA + ' · aparelho ' + st.config.aparelho;
 
 /* ---------- início ---------- */
