@@ -42,7 +42,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .cond{font-family:PlexC,Plex,system-ui,sans-serif}
 
 /* ---------- topo ---------- */
-header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0}
+header.top{background:var(--surface);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 2px}
+.tabsbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:0 14px}
 .row1{display:flex;align-items:center;gap:8px}
 .brand{flex:1;min-width:0}
 .brand h1{margin:0;font-family:PlexC,Plex,sans-serif;font-weight:600;font-size:19px;letter-spacing:.2px}
@@ -75,7 +76,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bot
 .search{width:100%;font:inherit;font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);margin-bottom:10px}
 
 /* ---------- lista ---------- */
-main{padding:6px 12px calc(150px + var(--safe-b));max-width:760px;margin:0 auto}
+main{padding:6px 12px calc(30px + var(--safe-b));max-width:760px;margin:0 auto}
 .gh{font-family:PlexC,sans-serif;font-weight:600;font-size:13px;letter-spacing:.6px;color:var(--muted);margin:16px 4px 8px;display:flex;justify-content:space-between}
 .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 10px 10px 16px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--pend)}
@@ -101,8 +102,18 @@ main{padding:6px 12px calc(150px + var(--safe-b));max-width:760px;margin:0 auto}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
 
 /* ---------- barra inferior ---------- */
-footer.act{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b))}
-footer.act .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+section.envio{margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+section.envio h4{margin:0 0 4px;font-family:PlexC,sans-serif;font-size:15px}
+section.envio p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+section.envio .in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seq{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted);user-select:none;-webkit-user-select:none}
+.seq input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;margin:0;transition:.2s;flex:none;cursor:pointer}
+.seq input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.2s}
+.seq input:checked{background:var(--accent)}
+.seq input:checked::after{left:19px}
+.seq b{color:var(--text);font-weight:500}
+.mini .okb{display:none;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;padding:5px 12px}
+.card:focus-within .okb{display:inline-block}
 .btn{border:none;border-radius:12px;padding:12px 10px;font-weight:600;font-size:15px;line-height:1.15}
 .btn small{display:block;font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
 .btn.pri{background:var(--accent);color:var(--accent-ink)}
@@ -131,7 +142,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 .lst li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px}
 .lst li:last-child{border-bottom:none}
 .lst li b{font-family:PlexM,monospace;font-weight:500}
-.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .ver{font-size:11px;color:var(--muted);margin-top:14px}
 </style>
@@ -149,23 +160,27 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
     <input type="date" id="data">
     <span class="pill" id="pSalvo">nova</span>
   </div>
+  <label class="seq"><input type="checkbox" id="seq"><span><b>Preenchimento sequencial</b> — ao tocar OK, abre o próximo item</span></label>
   <div class="summary">
     <div class="kpi"><b id="kCont">0/0</b><span>contados · <span id="kPct">0%</span></span><div class="bar"><i id="kBar"></i></div></div>
     <div class="kpi"><b id="kNc">0</b><span>não contados</span></div>
     <div class="kpi warn"><b id="kAl">0</b><span>conferir</span></div>
   </div>
-  <div class="tabs" id="tabs"></div>
 </header>
+<div class="tabsbar"><div class="tabs" id="tabs"></div></div>
 
 <main>
   <input class="search" id="busca" type="search" placeholder="Buscar item…" autocomplete="off">
   <div id="lista"></div>
+  <section class="envio">
+    <h4>Finalizar contagem</h4>
+    <p id="envTxt">Depois de preencher todos os itens, envie a contagem do dia.</p>
+    <div class="in">
+      <button class="btn pri" id="bCsv">Enviar contagem<small id="sCsv">CSV do dia</small></button>
+      <button class="btn sec" id="bPdf">PDF modelo empresa<small id="sPdf">—</small></button>
+    </div>
+  </section>
 </main>
-
-<footer class="act"><div class="in">
-  <button class="btn pri" id="bCsv">Enviar contagem<small id="sCsv">CSV do dia</small></button>
-  <button class="btn sec" id="bPdf">PDF modelo empresa<small id="sPdf">—</small></button>
-</div></footer>
 
 <!-- Ajuda -->
 <dialog id="dAjuda"><div class="sh">
@@ -173,7 +188,8 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   <h3>Como contar</h3>
   <ul>
     <li>Confira a <b>data</b> no topo. Ela já vem com o dia de hoje.</li>
-    <li>Digite a quantidade de cada item. Use <b>Enter/Próximo</b> no teclado para ir ao item seguinte.</li>
+    <li>Digite a quantidade e toque em <b>OK</b> (ou Enter/Próximo no teclado, quando existir).</li>
+    <li>Com <b>Preenchimento sequencial</b> ligado, o OK já abre o próximo item. Desligado, o OK só fecha o teclado.</li>
     <li>Se o estoque estiver zerado, digite <b>0</b>.</li>
     <li>Se não foi possível contar um item, toque em <b>NC</b> (não contado).</li>
     <li><b>= ontem</b> copia o valor da contagem de ontem feita neste aparelho.</li>
@@ -196,6 +212,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   </div>
   <h3>Envio</h3>
   <ul>
+    <li>Os botões de envio ficam no <b>final da lista</b>.</li>
     <li><b>Enviar contagem</b>: gera o CSV do dia e abre o compartilhamento (e-mail, WhatsApp, Teams…). Todos os itens precisam ter valor ou NC.</li>
     <li><b>PDF modelo empresa</b>: só fica disponível se <i>este aparelho</i> tiver contado todos os dias da quinzena até a data escolhida. Caso contrário, a comissaria monta o PDF no computador a partir dos CSVs.</li>
     <li>Os arquivos são nomeados pela <b>data da contagem</b>. Reenvios do mesmo dia recebem o final <span class="mono">_r2</span>, <span class="mono">_r3</span>…</li>
@@ -234,7 +251,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>
 (() => {
 'use strict';
-const APP_VER = '1.0.0';
+const APP_VER = '1.1.0';
 const C = window.CURVA_A, P = window.CurvaPDF;
 const KEY = 'curvaA.skv.v1';
 const $ = s => document.querySelector(s);
@@ -335,7 +352,7 @@ function cardHtml(it) {
       <div class="meta"><span class="tag u">${it.unidade}</span>${it.aviso ? `<span class="tag av">${it.aviso}</span>` : ''}${o !== null ? `<span class="tag ont">ontem ${fmt(o)}</span>` : ''}</div></div>
     <div class="inp">
       <input class="qty" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Quantidade ${it.nome}" value="${v.nc ? '' : (Number.isNaN(v.q) ? '' : fmt(v.q))}" ${v.nc ? 'disabled placeholder="NC"' : 'placeholder="—"'}>
-      <div class="mini">${o !== null && !v.nc ? '<button data-a="ontem">= ontem</button>' : ''}<button data-a="nc" class="${v.nc ? 'on' : ''}">NC</button></div>
+      <div class="mini">${!v.nc ? '<button data-a="ok" class="okb">OK</button>' : ''}${o !== null && !v.nc ? '<button data-a="ontem">= ontem</button>' : ''}<button data-a="nc" class="${v.nc ? 'on' : ''}">NC</button></div>
     </div>
     ${nota ? `<div class="note">${nota}</div>` : ''}
   </div>`;
@@ -382,19 +399,27 @@ lista.addEventListener('change', e => {
   if (!Number.isNaN(n)) e.target.value = fmt(n);
   renderResumo();
 });
+function confirmar(input) {
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  const ins = [...lista.querySelectorAll('.qty:not(:disabled)')];
+  const prox = ins[ins.indexOf(input) + 1];
+  if (st.config.seq !== false && prox) {
+    prox.focus({ preventScroll: true }); prox.select();
+    prox.closest('.card').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else input.blur();
+}
 lista.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.classList.contains('qty')) return;
-  e.preventDefault();
-  const ins = [...lista.querySelectorAll('.qty:not(:disabled)')];
-  const i = ins.indexOf(e.target);
-  e.target.dispatchEvent(new Event('change', { bubbles: true }));
-  if (ins[i + 1]) { ins[i + 1].focus(); ins[i + 1].select(); ins[i + 1].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-  else e.target.blur();
+  e.preventDefault(); confirmar(e.target);
 });
+// mantém o teclado aberto ao tocar OK (iOS): evita que o campo perca o foco antes do clique
+lista.addEventListener('pointerdown', e => { if (e.target.closest('button[data-a=ok]')) e.preventDefault(); });
+lista.addEventListener('mousedown', e => { if (e.target.closest('button[data-a=ok]')) e.preventDefault(); });
 lista.addEventListener('focusin', e => { if (e.target.classList.contains('qty')) setTimeout(() => e.target.select(), 0); });
 lista.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const cod = b.closest('.card').dataset.c;
+  if (b.dataset.a === 'ok') { confirmar(b.closest('.card').querySelector('.qty')); return; }
   if (b.dataset.a === 'nc') { const v = val(data, cod); gravar(cod, { nc: !(v && v.nc) }); }
   if (b.dataset.a === 'ontem') gravar(cod, { q: ontem(cod), nc: false });
   atualizarCard(cod); renderResumo();
@@ -553,6 +578,8 @@ document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
 });
 $('#bAjuda').onclick = () => $('#dAjuda').showModal();
+$('#seq').checked = st.config.seq !== false;
+$('#seq').onchange = e => { st.config.seq = e.target.checked; salvar(); toast(e.target.checked ? 'Preenchimento sequencial ativado' : 'Preenchimento sequencial desativado'); };
 $('#bCab').onclick = abrirCab;
 $('#bCsv').onclick = enviarCsv;
 $('#bPdf').onclick = gerarPdf;
