@@ -91,6 +91,7 @@ td.c.adj::after{content:"";position:absolute;top:0;right:0;border-style:solid;bo
 td.c.conf{background:var(--warn-soft)}
 td.c .up{font-size:9px;color:var(--inc);position:absolute;left:3px;top:2px}
 td.c.sus{background:var(--crit-soft);color:var(--crit);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--crit)}
+td.c.nota::before{content:"";position:absolute;left:3px;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--inc)}
 td.c.semdia{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line2) 5px 6px)}
 td.ant,td.atu{background:var(--surface2);font-weight:500}
 th.ant,th.atu{background:var(--accent-soft)!important}
@@ -189,7 +190,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>
 (() => {
 'use strict';
-const VER = '1.0.0';
+const VER = '1.0.1';
 const C = window.CURVA_A, D = window.CurvaDatas;
 const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
 const $ = s => document.querySelector(s);
@@ -197,7 +198,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 
 /* ====================== utilidades ====================== */
 const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv';
-const PASTA_BD = '_BD', RE_CONT = /^CurvaA_SKV_Contagem_(\d{4}-\d{2}-\d{2})(_r\d+)?\.csv$/i;
+const PASTA_BD = '_BD', RE_CONT = /^CurvaA_SKV_Contagem_(\d{4}-\d{2}-\d{2})(_a_\d{4}-\d{2}-\d{2})?(_r\d+)?(_[a-z0-9]+)?\.csv$/i; // aceita também lotes (ex.: _a_2026-11-29_escaneado)
 const AUTO_MIN = 2;            // atualização automática (minutos)
 const LIM_CRIT = 3, LIM_ATEN = 7; // autonomia (dias)
 function agora() { const d = new Date(); return D.iso(d.getFullYear(), d.getMonth() + 1, d.getDate()) + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(D.pad).join(':'); }
@@ -350,7 +351,7 @@ function importarCSV(nome, txt) {
     const q = status === 'nao_contado' ? null : pnum(l.quantidade);
     const chave = k(l.data_contagem, l.codigo), ex = S.bd.get(chave);
     const novo = { data: l.data_contagem, codigo: l.codigo, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: q, declarado: q, status,
-      media_pob: l.media_pob || '', ultimo_rancho: l.ultimo_rancho || '', arquivo_origem: nome, aparelho: l.aparelho || '', gerado_em: l.gerado_em || '', importado_em: imp, revisado_em: '', nota: '', conflito: '' };
+      media_pob: l.media_pob || '', ultimo_rancho: l.ultimo_rancho || '', arquivo_origem: nome, aparelho: l.aparelho || '', gerado_em: l.gerado_em || '', importado_em: imp, revisado_em: '', nota: l.obs || '', conflito: '' };
     if (!ex) { S.bd.set(chave, novo); novos++; return; }
     if (ex.arquivo_origem === nome) return;
     const maisNovo = (novo.gerado_em || '') >= (ex.gerado_em || '');
@@ -513,7 +514,7 @@ function vQuinzena() {
     <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}">
     <button class="btn" data-act="copiar">⧉ Copiar para o Excel</button>
     <button class="btn" data-act="csvQz">⇩ CSV da quinzena</button></div>`;
-  const leg = `<div class="legend"><span><i style="background:var(--warn);width:8px;height:8px"></i>valor ajustado (declarado ≠ contado)</span><span><span style="color:var(--inc)">▲</span> subiu em relação à contagem anterior (provável entrada)</span><span><i style="background:var(--crit);width:8px;height:8px"></i>valor suspeito (pico isolado — conferir)</span><span>NC = não contado</span><span>· = sem contagem</span></div>`;
+  const leg = `<div class="legend"><span><i style="background:var(--warn);width:8px;height:8px"></i>valor ajustado (declarado ≠ contado)</span><span><span style="color:var(--inc)">▲</span> subiu em relação à contagem anterior (provável entrada)</span><span><i style="background:var(--crit);width:8px;height:8px"></i>valor suspeito (pico isolado — conferir)</span><span><i style="background:var(--inc);width:6px;height:6px;border-radius:50%"></i>tem nota (passe o mouse)</span><span>NC = não contado</span><span>· = sem contagem</span></div>`;
   let t = `<div class="gridwrap"><table class="g"><thead><tr><th class="it">Item</th><th>UNI</th><th class="ant">Contagem<small>anterior</small></th>`;
   cols.forEach(d => { const fora = !qz.dias.includes(d); t += `<th title="${fora ? 'Dia do mês seguinte (coluna existente na planilha da empresa)' : ''}">${D.br(d, true).slice(0, 5)}<small>${dd.has(d) ? '●' : '○'}${fora ? ' ↗' : ''}</small></th>`; });
   t += `<th class="atu">Contagem<small>atual</small></th></tr></thead><tbody>`;
@@ -530,7 +531,7 @@ function vQuinzena() {
         if (r.status === 'nao_contado') { t += `<td class="c nc ${r.conflito ? 'conf' : ''}" data-d="${d}" data-c="${it.codigo}">NC</td>`; return; }
         const up = prev !== null && r.declarado !== null && r.declarado > prev;
         const ss = sus.has(d);
-        t += `<td class="c ${r.declarado !== r.contado ? 'adj' : ''} ${r.conflito ? 'conf' : ''} ${ss ? 'sus' : ''}" data-d="${d}" data-c="${it.codigo}" title="${ss ? 'Valor suspeito: pico isolado em relação aos dias vizinhos. ' : ''}${r.conflito ? esc(r.conflito) : ''}">${up ? '<span class="up">▲</span>' : ''}${fnum(r.declarado)}</td>`;
+        t += `<td class="c ${r.declarado !== r.contado ? 'adj' : ''} ${r.conflito ? 'conf' : ''} ${ss ? 'sus' : ''} ${r.nota ? 'nota' : ''}" data-d="${d}" data-c="${it.codigo}" title="${ss ? 'Valor suspeito: pico isolado em relação aos dias vizinhos. ' : ''}${r.conflito ? esc(r.conflito) + ' ' : ''}${r.nota ? 'Nota: ' + esc(r.nota) : ''}">${up ? '<span class="up">▲</span>' : ''}${fnum(r.declarado)}</td>`;
         if (r.declarado !== null) prev = r.declarado;
       });
       t += `<td class="atu mono" style="padding:0 7px">${fnum(atualDe(qz, it.codigo))}</td></tr>`;
