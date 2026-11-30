@@ -3,9 +3,12 @@
  * Para alterar a lista: editar aqui e incrementar VERSAO_LISTA.
  */
 (function (g) {
-  const VERSAO_LISTA = 1;
+  const VERSAO_LISTA = 2;
 
-  // pagina = página do PDF original em que o grupo aparece
+  // Cada item: [nome, unidade, aviso?, {cod?, padrao?}]
+  //  cod    = código fixo (usado quando o item é inserido no meio da lista, para não renumerar os demais)
+  //  padrao = valor já preenchido no app (ex.: itens sem estoque a bordo)
+  // pagina = página do formulário impresso em que o grupo aparece
   const GRUPOS = [
     { id: 'AGU', nome: 'ÁGUA / BEBIDAS', pagina: 1, itens: [
       ['Água Mineral Com Gás 510 mL', 'UN'],
@@ -13,6 +16,8 @@
       ['Água Mineral Galão 20 L', 'UN'],
       ['Coca Cola 2,250 L - PET', 'UN'],
       ['Coca Cola Zero 2,250 L - PET', 'UN'],
+      ['Coca Cola Lata 350 Ml', 'UN', '', { cod: 'AGU-07', padrao: 0 }],
+      ['Coca Cola Zero Lata 350 Ml', 'UN', '', { cod: 'AGU-08', padrao: 0 }],
       ['Leite Longa Vida Integral 1 L', 'UN'],
     ]},
     { id: 'SEC', nome: 'SECOS - ITENS ESSENCIAIS', pagina: 1, itens: [
@@ -89,11 +94,14 @@
 
   const ITENS = [];
   GRUPOS.forEach(gr => {
-    gr.itens = gr.itens.map((it, i) => {
+    let seq = 0;
+    gr.itens = gr.itens.map(it => {
+      const x = it[3] || {};
       const o = {
-        codigo: gr.id + '-' + String(i + 1).padStart(2, '0'),
+        codigo: x.cod || (gr.id + '-' + String(++seq).padStart(2, '0')),
         nome: it[0], unidade: it[1], aviso: it[2] || '',
         grupo: gr.id, grupoNome: gr.nome,
+        padrao: x.padrao === undefined ? null : x.padrao,
       };
       ITENS.push(o);
       return o;

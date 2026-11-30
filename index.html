@@ -248,7 +248,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>
 (() => {
 'use strict';
-const APP_VER = '1.2.0';
+const APP_VER = '1.3.0';
 const C = window.CURVA_A, P = window.CurvaDatas;
 const KEY = 'curvaA.skv.v1';
 const $ = s => document.querySelector(s);
@@ -285,7 +285,14 @@ function contAtual(criar) {
   }
   return c;
 }
-function val(d, cod) { const c = cont(d); return c && c.itens[cod] ? c.itens[cod] : null; } // {q:number|null, nc:bool}
+const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
+// {q:number|null, nc:bool}; itens com "padrao" (ex.: lata = 0) já vêm preenchidos
+function val(d, cod) {
+  const c = cont(d);
+  if (c && c.itens[cod]) return c.itens[cod];
+  const it = MAPA[cod];
+  return it && it.padrao !== null ? { q: it.padrao, nc: false } : null;
+}
 function ontem(cod) { const v = val(addDias(data, -1), cod); return v && !v.nc && v.q !== null ? v.q : null; }
 
 /* ---------- números ---------- */
@@ -479,7 +486,7 @@ function gerarCsv() {
   const cab = ['data_contagem', 'codigo', 'grupo', 'item', 'unidade', 'quantidade', 'status', 'media_pob', 'ultimo_rancho', 'gerado_em', 'aparelho', 'versao_lista', 'versao_app'];
   const linhas = [cab.join(';')];
   C.ITENS.forEach(it => {
-    const v = c.itens[it.codigo] || {};
+    const v = val(data, it.codigo) || {};
     const status = v.nc ? 'nao_contado' : 'contado';
     linhas.push([data, it.codigo, it.grupoNome, it.nome, it.unidade, v.nc ? '' : fmt(v.q), status, c.pob ?? '', c.ultimoRancho ?? '', ger, st.config.aparelho, C.VERSAO_LISTA, APP_VER].map(csvCampo).join(';'));
   });

@@ -1,5 +1,5 @@
 /* Service worker – Curva A (cache offline). Alterar VERSAO a cada publicação. */
-const VERSAO = 'curvaA-1.2.0';
+const VERSAO = 'curvaA-1.3.0';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
   'shared/itens.js', 'shared/datas.js',

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curva A · Gestão – Skandi Vitória</title>
+<style>
+/*INLINE-FONTS*/
+:root{
+  --bg:#f3f5f6;--surface:#fff;--surface2:#eef2f3;--text:#17232a;--muted:#5b6b73;--line:#d9e0e3;--line2:#e8edef;
+  --accent:#0f5e6b;--accent-ink:#fff;--accent-soft:#dcebee;
+  --ok:#2e7d4f;--ok-soft:#e1f1e7;--warn:#a86400;--warn-soft:#fbefd9;--crit:#b3261e;--crit-soft:#fbe3e1;--nc:#6b7a86;--nc-soft:#e7ecef;
+  --inc:#2f6fb0;--shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+[data-theme=dark]{
+  --bg:#0e1517;--surface:#162125;--surface2:#1d2b30;--text:#e3eaec;--muted:#93a4ab;--line:#2a3a40;--line2:#22323a;
+  --accent:#3fa7b5;--accent-ink:#06191c;--accent-soft:#173a40;
+  --ok:#5cc08a;--ok-soft:#173326;--warn:#f0a93a;--warn-soft:#3a2c12;--crit:#ff8a80;--crit-soft:#3d1c1a;--nc:#9aa9b3;--nc-soft:#243238;
+  --inc:#7fb3ea;--shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Plex,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.mono{font-family:PlexM,Consolas,monospace}
+.cond{font-family:PlexC,Plex,sans-serif}
+.muted{color:var(--muted)}
+/* topo */
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header h1{margin:0;font-family:PlexC,sans-serif;font-weight:600;font-size:20px;white-space:nowrap}
+header h1 small{font-family:Plex,sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);font-size:12px;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}
+.chip.on i{background:var(--ok)}.chip.wait i{background:var(--warn)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.ib{width:34px;height:34px;padding:0;display:grid;place-items:center}
+/* layout */
+.wrap{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 57px)}
+nav{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;overflow:auto;position:sticky;top:57px;height:calc(100vh - 57px)}
+nav h5{margin:14px 8px 6px;font-family:PlexC,sans-serif;font-size:12px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+nav h5:first-child{margin-top:0}
+.nv{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;background:none;border-radius:8px;padding:7px 10px;font-size:14px}
+.nv:hover{background:var(--surface2)}
+.nv.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nv .n{margin-left:auto;font-family:PlexM,monospace;font-size:11px;color:var(--muted)}
+.nv .badge{margin-left:auto;font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#5b8fd6);color:#fff;letter-spacing:.3px}
+.tree .nv{padding:5px 10px 5px 22px;font-size:13px}
+select.qz{width:100%;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+main{padding:16px 20px 40px;min-width:0}
+/* resumo */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-family:PlexC,sans-serif;font-size:24px;font-weight:600;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.warn b{color:var(--warn)}.kpi.crit b{color:var(--crit)}
+.bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:0 0 14px;background:var(--surface)}
+.stack button{border:none;color:#fff;font-size:11px;font-weight:600;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
+.stack button.off{opacity:.35}
+/* barra de ferramentas */
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tools input[type=search]{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);min-width:220px}
+.tools h2{margin:0 8px 0 0;font-family:PlexC,sans-serif;font-size:18px}
+.banner{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text);margin-bottom:12px}
+.banner.info{border-color:var(--accent);background:var(--accent-soft)}
+.banner b{color:var(--warn)}.banner.info b{color:var(--accent)}
+/* grade quinzena */
+.gridwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-height:calc(100vh - 290px)}
+table.g{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+table.g th,table.g td{border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);padding:0;height:30px;text-align:right}
+table.g thead th{position:sticky;top:0;z-index:3;background:var(--surface2);font-family:PlexC,sans-serif;font-weight:600;font-size:12px;padding:4px 6px;text-align:center;white-space:nowrap}
+table.g thead th small{display:block;font-family:PlexM,monospace;font-weight:400;font-size:10px;color:var(--muted)}
+table.g th.it,table.g td.it{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;padding:0 10px;min-width:270px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+table.g thead th.it{z-index:4;background:var(--surface2)}
+table.g td.un{font-family:PlexM,monospace;font-size:11px;color:var(--muted);text-align:center;width:40px}
+table.g tr.grp td{background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600;font-size:12px;letter-spacing:.5px;text-align:left;padding:0 10px;height:26px}
+table.g tr.grp td.it{background:var(--accent-soft)}
+td.c{font-family:PlexM,monospace;min-width:58px;position:relative;cursor:pointer;padding:0 7px!important}
+td.c:hover{outline:2px solid var(--accent);outline-offset:-2px}
+td.c.vazio{color:var(--muted);text-align:center}
+td.c.nc{color:var(--nc);background:var(--nc-soft);text-align:center;font-size:11px}
+td.c.adj::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 8px 8px 0;border-color:transparent var(--warn) transparent transparent}
+td.c.conf{background:var(--warn-soft)}
+td.c .up{font-size:9px;color:var(--inc);position:absolute;left:3px;top:2px}
+td.c.sus{background:var(--crit-soft);color:var(--crit);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--crit)}
+td.c.semdia{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line2) 5px 6px)}
+td.ant,td.atu{background:var(--surface2);font-weight:500}
+th.ant,th.atu{background:var(--accent-soft)!important}
+tr:hover td{background-color:color-mix(in srgb,var(--accent) 4%,transparent)}
+/* cartões (indicadores / parâmetros) */
+.cards{display:grid;gap:8px}
+.card{position:relative;display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(90px,1fr)) 130px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 18px;box-shadow:var(--shadow);cursor:pointer}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:10px 0 0 10px;background:var(--ok)}
+.card.warn::before{background:var(--warn)}.card.crit::before{background:var(--crit)}.card.sem::before{background:var(--nc)}
+.card .nm{font-weight:500}
+.card .meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.tag.u{font-family:PlexM,monospace;background:var(--accent-soft);color:var(--accent)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.crit{background:var(--crit-soft);color:var(--crit)}.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.inc{background:color-mix(in srgb,var(--inc) 15%,transparent);color:var(--inc)}
+.met b{display:block;font-family:PlexM,monospace;font-weight:500;font-size:14px}
+.met span{font-size:11px;color:var(--muted)}
+.hdrrow{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(90px,1fr)) 130px;gap:10px;padding:0 12px 0 18px;font-size:11px;color:var(--muted);font-family:PlexC,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+/* tabelas simples */
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.t th{background:var(--surface2);font-family:PlexC,sans-serif;font-size:12px;text-align:left;padding:8px 10px;font-weight:600}
+table.t td{border-top:1px solid var(--line2);padding:7px 10px;vertical-align:middle}
+table.t td.r,table.t th.r{text-align:right}
+table.t input{width:100px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface2);text-align:right;font-family:PlexM,monospace}
+/* painéis */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.panel h3{margin:0 0 8px;font-family:PlexC,sans-serif;font-size:16px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* popover / modal */
+dialog{border:none;border-radius:14px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 10px 40px rgba(0,0,0,.25);max-width:min(860px,94vw)}
+dialog::backdrop{background:rgba(5,15,18,.45)}
+.dh{padding:16px 18px}
+.dh h3{margin:0 0 6px;font-family:PlexC,sans-serif;font-size:18px;display:flex;justify-content:space-between;gap:10px}
+.fld{display:grid;gap:3px;margin:10px 0}
+.fld label{font-size:12px;color:var(--muted)}
+.fld input,.fld textarea,.fld select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+.fld input.num{font-family:PlexM,monospace;font-size:16px}
+.row{display:flex;gap:8px;align-items:center}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+/* gráfico */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:420px}
+.toast.show{opacity:1}
+/* containers (prévia) */
+.preview{position:relative}
+.ribbon{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:600;letter-spacing:.4px;padding:3px 10px;border-radius:99px;background:linear-gradient(90deg,var(--accent),#5b8fd6);color:#fff}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.col{background:var(--surface2);border-radius:10px;padding:8px;min-height:180px}
+.col h4{margin:2px 4px 8px;font-family:PlexC,sans-serif;font-size:13px;display:flex;justify-content:space-between}
+.ctn{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 14px;margin-bottom:6px;font-size:12px}
+.ctn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:8px 0 0 8px;background:var(--accent)}
+.ctn.atr::before{background:var(--warn)}
+.ctn b{font-family:PlexM,monospace;font-size:12px}
+.ghost{filter:saturate(.6);opacity:.75}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.card,.hdrrow{grid-template-columns:1.4fr repeat(3,1fr) 110px}.card .opt,.hdrrow .opt{display:none}}
+@media print{nav,header .btn,.tools .btn{display:none}.wrap{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Curva A · Gestão<small>Skandi Vitória · comissaria</small></h1>
+  <span class="sp"></span>
+  <span class="chip" id="chPasta" title=""><i></i><span>Pasta não definida</span></span>
+  <span class="chip" id="chAtual"><span class="mono">—</span></span>
+  <button class="btn" id="bPasta">Definir pasta</button>
+  <button class="btn pri" id="bAtualizar">⟳ Atualizar</button>
+  <button class="btn ib" id="bTema" title="Tema claro/escuro">◐</button>
+  <button class="btn ib" id="bAjuda" title="Ajuda">?</button>
+  <a class="btn" id="bBaixar" href="index.html" download="CurvaA_Gestao.html" title="Baixar esta página para usar offline no computador">⬇ Baixar</a>
+</header>
+<div class="wrap">
+  <nav>
+    <h5>Quinzena</h5>
+    <select class="qz" id="selQz"></select>
+    <h5>Visões</h5>
+    <button class="nv on" data-v="quinzena">▦ Contagens da quinzena</button>
+    <button class="nv" data-v="indicadores">◔ Indicadores</button>
+    <button class="nv" data-v="parametros">⚙ Parâmetros</button>
+    <button class="nv" data-v="importacoes">⇣ Importações <span class="n" id="nConf"></span></button>
+    <button class="nv" data-v="containers">▤ Containers <span class="badge">EM BREVE</span></button>
+    <h5>Paióis</h5>
+    <div class="tree" id="tree"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><div class="dh" id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>/*INLINE:../shared/itens.js*/</script>
+<script>/*INLINE:../shared/datas.js*/</script>
+<script>/*INLINE:../shared/parametros.js*/</script>
+<script>
+(() => {
+'use strict';
+const VER = '1.0.0';
+const C = window.CURVA_A, D = window.CurvaDatas;
+const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ====================== utilidades ====================== */
+const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv';
+const PASTA_BD = '_BD', RE_CONT = /^CurvaA_SKV_Contagem_(\d{4}-\d{2}-\d{2})(_r\d+)?\.csv$/i;
+const AUTO_MIN = 2;            // atualização automática (minutos)
+const LIM_CRIT = 3, LIM_ATEN = 7; // autonomia (dias)
+function agora() { const d = new Date(); return D.iso(d.getFullYear(), d.getMonth() + 1, d.getDate()) + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(D.pad).join(':'); }
+function hoje() { return agora().slice(0, 10); }
+function addDias(s, n) { const [a, m, d] = s.split('-').map(Number); const x = new Date(a, m - 1, d + n); return D.iso(x.getFullYear(), x.getMonth() + 1, x.getDate()); }
+function difDias(a, b) { return Math.round((Date.parse(b + 'T12:00') - Date.parse(a + 'T12:00')) / 864e5); }
+function pnum(s) { if (s === null || s === undefined) return null; s = String(s).trim(); if (s === '') return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? n : null; }
+function fnum(n, dec) { if (n === null || n === undefined || !Number.isFinite(n)) return ''; const r = dec === undefined ? Math.round(n * 1000) / 1000 : Number(n.toFixed(dec)); return String(r).replace('.', ','); }
+function parseCSV(txt) {
+  txt = txt.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ';') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  const cab = (rows.shift() || []).map(s => s.trim());
+  return rows.filter(r => r.some(x => x !== '')).map(r => Object.fromEntries(cab.map((k, i) => [k, r[i] ?? ''])));
+}
+function toCSV(cab, linhas) {
+  const e = v => { v = v === null || v === undefined ? '' : String(v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return '﻿' + [cab.join(';')].concat(linhas.map(l => cab.map(k => e(l[k])).join(';'))).join('\r\n') + '\r\n';
+}
+let tt; function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), ms || 3000); }
+
+/* ====================== IndexedDB (memória da pasta + cache) ====================== */
+const idb = (() => {
+  let dbp;
+  function db() { return dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('curvaA-gestao', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+  async function op(mode, fn) { const d = await db(); return new Promise((res, rej) => { const tx = d.transaction('kv', mode); const st = tx.objectStore('kv'); const r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); }
+  return { get: k => op('readonly', s => s.get(k)).catch(() => null), set: (k, v) => op('readwrite', s => s.put(v, k)).catch(() => null), del: k => op('readwrite', s => s.delete(k)).catch(() => null) };
+})();
+
+/* ====================== estado ====================== */
+const S = {
+  bd: new Map(),          // `${data}|${codigo}` -> registro
+  importados: new Map(),  // nome do arquivo -> assinatura
+  arquivos: [],           // última leitura da pasta
+  param: new Map(),       // codigo -> {ideal, origem, alterado_em}
+  cab: new Map(),         // 'AAAA-MM-Qn' -> {pob, rancho}
+  pasta: null, perm: 'none', ultimaAtual: null,
+  view: 'quinzena', grupo: 'TODOS', busca: '', qz: null, ocultos: new Set(), sujo: false,
+};
+const CAMPOS_BD = ['data', 'codigo', 'grupo', 'item', 'unidade', 'contado', 'declarado', 'status', 'media_pob', 'ultimo_rancho', 'arquivo_origem', 'aparelho', 'gerado_em', 'importado_em', 'revisado_em', 'nota', 'conflito'];
+const k = (d, c) => d + '|' + c;
+
+/* ====================== pasta (File System Access API) ====================== */
+const temFS = 'showDirectoryPicker' in window;
+async function definirPasta() {
+  if (!temFS) return dlgSemFS();
+  try {
+    const h = await window.showDirectoryPicker({ id: 'curvaA', mode: 'readwrite' });
+    S.pasta = h; S.perm = 'granted'; await idb.set('pasta', h);
+    toast('Pasta definida: ' + h.name + '. Ela será lembrada nas próximas vezes.');
+    await atualizar(true);
+  } catch (e) { if (e.name !== 'AbortError') toast('Não foi possível usar a pasta: ' + e.message, 5000); }
+}
+async function reconectar() {
+  if (!S.pasta) return definirPasta();
+  try { S.perm = await S.pasta.requestPermission({ mode: 'readwrite' }); } catch (e) { S.perm = 'denied'; }
+  renderTopo(); if (S.perm === 'granted') await atualizar(true);
+}
+async function restaurarPasta() {
+  if (!temFS) return;
+  const h = await idb.get('pasta'); if (!h) return;
+  S.pasta = h;
+  try { S.perm = await h.queryPermission({ mode: 'readwrite' }); } catch (e) { S.perm = 'prompt'; }
+}
+async function subdir(nome, criar) { return S.pasta.getDirectoryHandle(nome, { create: !!criar }); }
+async function lerTexto(dirH, nome) { try { const fh = await dirH.getFileHandle(nome); return await (await fh.getFile()).text(); } catch (e) { return null; } }
+async function gravar(dirH, nome, texto) { const fh = await dirH.getFileHandle(nome, { create: true }); const w = await fh.createWritable(); await w.write(texto); await w.close(); }
+async function listarContagens() {
+  // raiz da pasta + subpastas de 1 nível (exceto _BD)
+  const out = [];
+  async function varre(dir, prefixo) {
+    for await (const [nome, h] of dir.entries()) {
+      if (h.kind === 'file' && RE_CONT.test(nome)) { const f = await h.getFile(); out.push({ nome, caminho: prefixo + nome, file: f }); }
+      else if (h.kind === 'directory' && !prefixo && nome !== PASTA_BD && !nome.startsWith('.')) await varre(h, nome + '/');
+    }
+  }
+  await varre(S.pasta, '');
+  return out;
+}
+
+/* ====================== BD: carregar / salvar ====================== */
+function bdDeTexto(txt) {
+  S.bd.clear(); S.importados.clear();
+  parseCSV(txt).forEach(r => {
+    if (!r.data || !r.codigo) return;
+    const reg = Object.assign({}, r, { contado: pnum(r.contado), declarado: pnum(r.declarado) });
+    S.bd.set(k(r.data, r.codigo), reg);
+    if (r.arquivo_origem) S.importados.set(r.arquivo_origem, true);
+  });
+}
+function bdParaTexto() {
+  const linhas = [...S.bd.values()].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo]))
+    .map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
+  return toCSV(CAMPOS_BD, linhas);
+}
+function parDeTexto(txt) {
+  S.param.clear();
+  if (txt) parseCSV(txt).forEach(r => S.param.set(r.codigo, { ideal: pnum(r.consumo_ideal_semanal), origem: r.origem || 'empresa', alterado_em: r.alterado_em || '' }));
+  C.ITENS.forEach(it => { if (!S.param.has(it.codigo)) { const v = (window.CURVA_A_PARAM_INICIAL || {})[it.codigo]; S.param.set(it.codigo, { ideal: v === undefined ? null : v, origem: 'empresa', alterado_em: '' }); } });
+}
+function parParaTexto() {
+  return toCSV(['codigo', 'item', 'unidade', 'consumo_ideal_semanal', 'consumo_ideal_diario', 'origem', 'alterado_em'],
+    C.ITENS.map(it => { const p = S.param.get(it.codigo) || {}; return { codigo: it.codigo, item: it.nome, unidade: it.unidade, consumo_ideal_semanal: fnum(p.ideal), consumo_ideal_diario: p.ideal === null || p.ideal === undefined ? '' : fnum(p.ideal / 7, 3), origem: p.origem, alterado_em: p.alterado_em }; }));
+}
+function cabDeTexto(txt) { S.cab.clear(); if (txt) parseCSV(txt).forEach(r => S.cab.set(r.quinzena, { pob: pnum(r.media_pob), rancho: r.ultimo_rancho || '', auto: r.origem !== 'comissaria' })); }
+function cabParaTexto() { return toCSV(['quinzena', 'media_pob', 'ultimo_rancho', 'origem'], [...S.cab.entries()].sort().map(([q, v]) => ({ quinzena: q, media_pob: fnum(v.pob), ultimo_rancho: v.rancho, origem: v.auto === false ? 'comissaria' : 'app' }))); }
+
+let backupFeito = false;
+async function salvarTudo() {
+  await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+  if (!S.pasta || S.perm !== 'granted') { S.sujo = true; renderTopo(); return false; }
+  try {
+    const dBD = await subdir(PASTA_BD, true);
+    if (!backupFeito) {
+      const ant = await lerTexto(dBD, ARQ_BD);
+      if (ant) {
+        const dBk = await dBD.getDirectoryHandle('backup', { create: true });
+        await gravar(dBk, 'CurvaA_SKV_BD_' + agora().replace(/[: ]/g, '-').slice(0, 16) + '.csv', ant);
+        // mantém os 30 backups mais recentes
+        const nomes = []; for await (const [n] of dBk.entries()) if (n.startsWith('CurvaA_SKV_BD_')) nomes.push(n);
+        nomes.sort().slice(0, Math.max(0, nomes.length - 30)).forEach(n => dBk.removeEntry(n).catch(() => {}));
+      }
+      backupFeito = true;
+    }
+    await gravar(dBD, ARQ_BD, bdParaTexto());
+    await gravar(dBD, ARQ_PAR, parParaTexto());
+    await gravar(dBD, ARQ_CAB, cabParaTexto());
+    S.sujo = false; renderTopo(); return true;
+  } catch (e) { S.sujo = true; renderTopo(); toast('Erro ao gravar o BD na pasta: ' + e.message, 6000); return false; }
+}
+let tSalvar; function salvarDepois() { S.sujo = true; renderTopo(); clearTimeout(tSalvar); tSalvar = setTimeout(salvarTudo, 1200); }
+
+/* ====================== importação ====================== */
+function assinatura(f) { return f.size + ':' + f.lastModified; }
+function importarCSV(nome, txt) {
+  const linhas = parseCSV(txt);
+  if (!linhas.length || !('data_contagem' in linhas[0]) || !('codigo' in linhas[0])) return { ok: false, erro: 'formato não reconhecido' };
+  const imp = agora(); let novos = 0, conf = 0;
+  linhas.forEach(l => {
+    const it = MAPA[l.codigo]; if (!it) return;
+    const status = l.status === 'nao_contado' ? 'nao_contado' : 'contado';
+    const q = status === 'nao_contado' ? null : pnum(l.quantidade);
+    const chave = k(l.data_contagem, l.codigo), ex = S.bd.get(chave);
+    const novo = { data: l.data_contagem, codigo: l.codigo, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: q, declarado: q, status,
+      media_pob: l.media_pob || '', ultimo_rancho: l.ultimo_rancho || '', arquivo_origem: nome, aparelho: l.aparelho || '', gerado_em: l.gerado_em || '', importado_em: imp, revisado_em: '', nota: '', conflito: '' };
+    if (!ex) { S.bd.set(chave, novo); novos++; return; }
+    if (ex.arquivo_origem === nome) return;
+    const maisNovo = (novo.gerado_em || '') >= (ex.gerado_em || '');
+    const igual = ex.contado === q && ex.status === status;
+    if (igual) { if (maisNovo) Object.assign(ex, { arquivo_origem: nome, gerado_em: novo.gerado_em, aparelho: novo.aparelho }); return; }
+    if (!maisNovo) { ex.conflito = `Arquivo mais antigo ${nome} traz ${q === null ? 'NC' : fnum(q)} (mantido ${ex.contado === null ? 'NC' : fnum(ex.contado)})`; conf++; return; }
+    const antes = ex.contado === null ? 'NC' : fnum(ex.contado);
+    if (ex.revisado_em) {
+      Object.assign(ex, { contado: q, status, arquivo_origem: nome, aparelho: novo.aparelho, gerado_em: novo.gerado_em, importado_em: imp,
+        conflito: `Reenvio ${nome}: contado ${antes} → ${q === null ? 'NC' : fnum(q)}; declarado revisado mantido (${fnum(ex.declarado)})` });
+    } else {
+      Object.assign(ex, novo, { conflito: `Substituído pelo reenvio ${nome} (antes ${antes}, aparelho ${ex.aparelho || '?'})` });
+    }
+    conf++;
+  });
+  // cabeçalho da quinzena: usa o último valor informado pelo app se a comissaria ainda não definiu
+  const l0 = linhas[0], qk = chaveQz(D.quinzena(l0.data_contagem));
+  const cab = S.cab.get(qk) || { pob: null, rancho: '', auto: true };
+  if (cab.auto !== false) { if (pnum(l0.media_pob) !== null) cab.pob = pnum(l0.media_pob); if (l0.ultimo_rancho) cab.rancho = l0.ultimo_rancho; cab.auto = true; S.cab.set(qk, cab); }
+  S.importados.set(nome, true);
+  return { ok: true, novos, conf, data: l0.data_contagem };
+}
+let atualizando = false;
+async function atualizar(manual) {
+  if (atualizando) return; atualizando = true;
+  try {
+    if (!S.pasta) { if (manual) definirPasta(); return; }
+    if (S.perm !== 'granted') { if (manual) await reconectar(); return; }
+    const dBD = await subdir(PASTA_BD, true);
+    const [tb, tp, tc] = await Promise.all([lerTexto(dBD, ARQ_BD), lerTexto(dBD, ARQ_PAR), lerTexto(dBD, ARQ_CAB)]);
+    if (tb !== null) bdDeTexto(tb);
+    parDeTexto(tp); cabDeTexto(tc);
+    const arqs = await listarContagens();
+    const vistos = (await idb.get('assinaturas')) || {};
+    let nImp = 0, nConf = 0; const erros = [];
+    arqs.sort((a, b) => a.nome.localeCompare(b.nome));
+    for (const a of arqs) {
+      const sig = assinatura(a.file);
+      a.status = S.importados.has(a.nome) && vistos[a.nome] === sig ? 'importado' : 'novo';
+      if (a.status === 'novo') {
+        const r = importarCSV(a.nome, await a.file.text());
+        if (r.ok) { a.status = 'importado'; a.info = r; nImp++; nConf += r.conf; vistos[a.nome] = sig; } else { a.status = 'erro'; a.erro = r.erro; erros.push(a.nome); }
+      }
+    }
+    S.arquivos = arqs; await idb.set('assinaturas', vistos);
+    S.ultimaAtual = agora();
+    if (nImp || tb === null || S.sujo) await salvarTudo(); else await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+    if (manual || nImp) toast(nImp ? `${nImp} arquivo(s) novo(s) importado(s)${nConf ? ` · ${nConf} divergência(s)` : ''}` : 'Nenhum arquivo novo na pasta.');
+    if (erros.length) toast('Arquivos com formato não reconhecido: ' + erros.join(', '), 6000);
+    montarQuinzenas(); render();
+  } catch (e) {
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') { S.perm = 'prompt'; renderTopo(); }
+    else toast('Erro ao atualizar: ' + e.message, 6000);
+  } finally { atualizando = false; renderTopo(); }
+}
+
+/* ====================== cálculos ====================== */
+const chaveQz = qz => qz.ano + '-' + D.pad(qz.mes) + '-Q' + qz.q;
+function qzDeChave(ch) { const [a, m, q] = ch.split('-'); return D.quinzena(D.iso(+a, +m, q === 'Q1' ? 1 : 16)); }
+function nomeQz(qz) { return D.MESES[qz.mes - 1].charAt(0) + D.MESES[qz.mes - 1].slice(1).toLowerCase() + '/' + qz.ano + ' · ' + qz.q + 'ª quinzena'; }
+function montarQuinzenas() {
+  const set = new Set([...S.bd.values()].map(r => chaveQz(D.quinzena(r.data))));
+  set.add(chaveQz(D.quinzena(hoje())));
+  const lst = [...set].sort().reverse();
+  const sel = $('#selQz');
+  if (!S.qz || !set.has(S.qz)) S.qz = lst.find(q => [...S.bd.values()].some(r => chaveQz(D.quinzena(r.data)) === q)) || lst[0];
+  sel.innerHTML = lst.map(q => `<option value="${q}" ${q === S.qz ? 'selected' : ''}>${nomeQz(qzDeChave(q))}</option>`).join('');
+}
+function reg(d, c) { return S.bd.get(k(d, c)); }
+function valDecl(d, c) { const r = reg(d, c); return r && r.status !== 'nao_contado' && r.declarado !== null ? r.declarado : null; }
+function diasComDados() { const s = new Set(); S.bd.forEach(r => s.add(r.data)); return s; }
+function ultimoDe(dias, cod) { for (let i = dias.length - 1; i >= 0; i--) { const v = valDecl(dias[i], cod); if (v !== null) return { d: dias[i], v }; } return null; }
+/* Colunas de data no Excel: Q1 = 15 colunas (01–15); Q2 = 16 colunas a partir do dia 16 (avança para o mês seguinte se preciso) */
+function colunasExcel(qz) { const n = qz.q === 1 ? 15 : 16; const out = []; for (let i = 0; i < n; i++) out.push(addDias(qz.inicio, i)); return out; }
+function anteriorDe(qz, cod) { const qa = D.quinzenaAnterior(qz); const u = ultimoDe(qa.dias, cod); return u ? u.v : null; }
+function atualDe(qz, cod) { const u = ultimoDe(qz.dias, cod); return u ? u.v : null; }
+/* Consumo a partir da série de estoque: quedas = consumo; subidas = entrada inferida (rancho) */
+/* Valor suspeito: pico ou vale isolado (≥ 2,5× diferente dos dois vizinhos) — típico de erro de digitação ou linha trocada */
+function suspeitos(serie) {
+  const out = new Set();
+  for (let i = 1; i < serie.length - 1; i++) {
+    const a = serie[i - 1].v, v = serie[i].v, b = serie[i + 1].v;
+    if ((v > 2.5 * a && v > 2.5 * b && v - Math.max(a, b) > 10) || (2.5 * v < a && 2.5 * v < b && Math.min(a, b) - v > 10)) out.add(serie[i].d);
+  }
+  return out;
+}
+function analisar(cod, qz) {
+  const qa = D.quinzenaAnterior(qz);
+  const ini = ultimoDe(qa.dias, cod);
+  const bruta = []; if (ini) bruta.push(ini);
+  qz.dias.forEach(d => { const v = valDecl(d, cod); if (v !== null) bruta.push({ d, v }); });
+  const sus = suspeitos(bruta);
+  const serie = bruta.filter(p => !sus.has(p.d));
+  let cons = 0, ent = 0, nEnt = 0;
+  for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; if (dv < 0) cons += -dv; else if (dv > 0) { ent += dv; nEnt++; } }
+  const dias = serie.length > 1 ? difDias(serie[0].d, serie[serie.length - 1].d) : 0;
+  const cd = dias > 0 ? cons / dias : null;
+  const p = S.param.get(cod) || {}; const idealD = p.ideal !== null && p.ideal !== undefined && p.ideal > 0 ? p.ideal / 7 : null;
+  const atual = serie.length ? serie[serie.length - 1] : null;
+  const autR = atual && cd ? atual.v / cd : (atual && cd === 0 ? Infinity : null);
+  const autI = atual && idealD ? atual.v / idealD : null;
+  const cab = S.cab.get(chaveQz(qz)) || {};
+  let nivel = 'ok'; if (!atual) nivel = 'sem'; else if (autR !== null && autR < LIM_CRIT) nivel = 'crit'; else if (autR !== null && autR < LIM_ATEN) nivel = 'warn';
+  return { serie, cons, ent, nEnt, dias, cd, idealD, atual, autR, autI, ruptura: atual && autR !== null && Number.isFinite(autR) ? addDias(atual.d, Math.floor(autR)) : null,
+    porPob: cd !== null && cab.pob ? cd / cab.pob : null, acima: cd !== null && idealD ? cd / idealD : null, nivel, sus };
+}
+
+/* ====================== render: topo e navegação ====================== */
+function renderTopo() {
+  const ch = $('#chPasta'), sp = ch.querySelector('span');
+  ch.className = 'chip' + (S.pasta && S.perm === 'granted' ? ' on' : S.pasta ? ' wait' : '');
+  sp.textContent = S.pasta ? ('Pasta: ' + S.pasta.name + (S.perm === 'granted' ? '' : ' · clique para reconectar')) : (temFS ? 'Pasta não definida' : 'Modo arquivos (sem pasta)');
+  ch.title = S.pasta ? 'Pasta lembrada por esta página' : '';
+  ch.style.cursor = S.pasta && S.perm !== 'granted' ? 'pointer' : 'default';
+  $('#bPasta').textContent = S.pasta ? 'Trocar pasta' : (temFS ? 'Definir pasta' : 'Importar arquivos');
+  $('#chAtual').innerHTML = `<span class="mono">${S.ultimaAtual ? 'atualizado ' + S.ultimaAtual.slice(11, 16) : 'não atualizado'}</span>${S.sujo ? ' · <b style="color:var(--warn)">alterações não gravadas</b>' : ''}`;
+  $('#bBaixar').style.display = location.protocol === 'file:' ? 'none' : '';
+  const nC = [...S.bd.values()].filter(r => r.conflito).length; $('#nConf').textContent = nC ? nC + ' ⚠' : '';
+}
+function renderTree() {
+  const tot = g => g.itens.length;
+  $('#tree').innerHTML = [`<button class="nv ${S.grupo === 'TODOS' ? 'on' : ''}" data-g="TODOS">Todos <span class="n">${C.ITENS.length}</span></button>`]
+    .concat(C.GRUPOS.map(g => `<button class="nv ${S.grupo === g.id ? 'on' : ''}" data-g="${g.id}">${esc(g.nome.charAt(0) + g.nome.slice(1).toLowerCase())} <span class="n">${tot(g)}</span></button>`)).join('');
+}
+function gruposFiltrados() { return S.grupo === 'TODOS' ? C.GRUPOS : C.GRUPOS.filter(g => g.id === S.grupo); }
+function passaBusca(it) { if (!S.busca) return true; const n = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return n(it.nome).includes(n(S.busca)); }
+
+/* ====================== render: resumo ====================== */
+function kpisQuinzena(qz) {
+  const dd = diasComDados(); const ate = qz.dias.filter(d => d <= hoje());
+  const contados = ate.filter(d => dd.has(d)).length;
+  let crit = 0, aten = 0, adj = 0, conf = 0, sus = 0;
+  C.ITENS.forEach(it => { const a = analisar(it.codigo, qz); if (a.nivel === 'crit') crit++; else if (a.nivel === 'warn') aten++; sus += a.sus.size; });
+  S.bd.forEach(r => { if (qz.dias.includes(r.data)) { if (r.declarado !== r.contado && r.status !== 'nao_contado') adj++; if (r.conflito) conf++; } });
+  const pct = ate.length ? Math.round(contados / ate.length * 100) : 0;
+  return `<div class="kpis">
+    <div class="kpi"><b>${contados}/${ate.length}</b><span>dias contados até hoje · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="kpi ${crit ? 'crit' : ''}"><b>${crit}</b><span>autonomia &lt; ${LIM_CRIT} dias</span></div>
+    <div class="kpi ${aten ? 'warn' : ''}"><b>${aten}</b><span>autonomia &lt; ${LIM_ATEN} dias</span></div>
+    <div class="kpi ${adj ? 'warn' : ''}"><b>${adj}</b><span>valores ajustados pela comissaria</span></div>
+    <div class="kpi ${sus ? 'crit' : ''}"><b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
+    <div class="kpi ${conf ? 'warn' : ''}"><b>${conf}</b><span>divergências de reenvio</span></div></div>`;
+}
+function bannerPasta() {
+  if (!temFS) return `<div class="banner"><b>Atenção</b><span>Este navegador não permite lembrar a pasta. Use o Microsoft Edge ou o Google Chrome. Enquanto isso, use <b>Importar arquivos</b> e <b>Baixar BD</b>.</span><span class="sp"></span><button class="btn sm" data-act="impArq">Importar arquivos</button><button class="btn sm" data-act="baixarBD">Baixar BD</button></div>`;
+  if (!S.pasta) return `<div class="banner info"><b>Primeiro uso</b><span>Defina a pasta onde ficam os CSVs recebidos pelo WhatsApp. Ela será lembrada — não é preciso indicar de novo.</span><span class="sp"></span><button class="btn pri sm" data-act="pasta">Definir pasta</button></div>`;
+  if (S.perm !== 'granted') return `<div class="banner"><b>Reconectar pasta</b><span>Por segurança o navegador pede confirmação para voltar a usar a pasta <span class="mono">${esc(S.pasta.name)}</span>. Escolha <b>“Permitir em todas as visitas”</b> para não precisar mais.</span><span class="sp"></span><button class="btn pri sm" data-act="reconectar">Permitir acesso</button></div>`;
+  return '';
+}
+
+/* ====================== visão: quinzena ====================== */
+function vQuinzena() {
+  const qz = qzDeChave(S.qz), cols = colunasExcel(qz), dd = diasComDados();
+  const cab = S.cab.get(S.qz) || {};
+  const tamanhos = C.GRUPOS.map(g => g.itens.filter(it => [...cols].some(d => reg(d, it.codigo))).length);
+  let html = bannerPasta() + kpisQuinzena(qz);
+  html += `<div class="tools"><h2>${nomeQz(qz)}</h2>
+    <span class="tag">POB <b class="mono">${cab.pob ?? '—'}</b></span><span class="tag">Último rancho <b class="mono">${cab.rancho ? D.br(cab.rancho, true) : '—'}</b></span>
+    <button class="btn sm" data-act="cab">Editar cabeçalho</button><span class="sp"></span>
+    <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}">
+    <button class="btn" data-act="copiar">⧉ Copiar para o Excel</button>
+    <button class="btn" data-act="csvQz">⇩ CSV da quinzena</button></div>`;
+  const leg = `<div class="legend"><span><i style="background:var(--warn);width:8px;height:8px"></i>valor ajustado (declarado ≠ contado)</span><span><span style="color:var(--inc)">▲</span> subiu em relação à contagem anterior (provável entrada)</span><span><i style="background:var(--crit);width:8px;height:8px"></i>valor suspeito (pico isolado — conferir)</span><span>NC = não contado</span><span>· = sem contagem</span></div>`;
+  let t = `<div class="gridwrap"><table class="g"><thead><tr><th class="it">Item</th><th>UNI</th><th class="ant">Contagem<small>anterior</small></th>`;
+  cols.forEach(d => { const fora = !qz.dias.includes(d); t += `<th title="${fora ? 'Dia do mês seguinte (coluna existente na planilha da empresa)' : ''}">${D.br(d, true).slice(0, 5)}<small>${dd.has(d) ? '●' : '○'}${fora ? ' ↗' : ''}</small></th>`; });
+  t += `<th class="atu">Contagem<small>atual</small></th></tr></thead><tbody>`;
+  gruposFiltrados().forEach(g => {
+    const its = g.itens.filter(passaBusca); if (!its.length) return;
+    t += `<tr class="grp"><td class="it">${esc(g.nome)}</td><td colspan="${cols.length + 3}"></td></tr>`;
+    its.forEach(it => {
+      const sus = analisar(it.codigo, qz).sus;
+      t += `<tr><td class="it" title="${esc(it.nome)}">${esc(it.nome)}</td><td class="un">${it.unidade}</td><td class="ant mono" style="padding:0 7px">${fnum(anteriorDe(qz, it.codigo))}</td>`;
+      let prev = anteriorDe(qz, it.codigo);
+      cols.forEach(d => {
+        const r = reg(d, it.codigo);
+        if (!r) { t += `<td class="c vazio ${dd.has(d) ? '' : 'semdia'}" data-d="${d}" data-c="${it.codigo}">·</td>`; return; }
+        if (r.status === 'nao_contado') { t += `<td class="c nc ${r.conflito ? 'conf' : ''}" data-d="${d}" data-c="${it.codigo}">NC</td>`; return; }
+        const up = prev !== null && r.declarado !== null && r.declarado > prev;
+        const ss = sus.has(d);
+        t += `<td class="c ${r.declarado !== r.contado ? 'adj' : ''} ${r.conflito ? 'conf' : ''} ${ss ? 'sus' : ''}" data-d="${d}" data-c="${it.codigo}" title="${ss ? 'Valor suspeito: pico isolado em relação aos dias vizinhos. ' : ''}${r.conflito ? esc(r.conflito) : ''}">${up ? '<span class="up">▲</span>' : ''}${fnum(r.declarado)}</td>`;
+        if (r.declarado !== null) prev = r.declarado;
+      });
+      t += `<td class="atu mono" style="padding:0 7px">${fnum(atualDe(qz, it.codigo))}</td></tr>`;
+    });
+  });
+  t += `</tbody></table></div>`;
+  return html + t + leg;
+}
+function editarCelula(d, cod) {
+  const it = MAPA[cod], r = reg(d, cod);
+  const corpo = r ? `
+    <div class="row"><span class="tag u">${it.unidade}</span><span class="tag">contado no aparelho <b class="mono">${r.status === 'nao_contado' ? 'NC' : fnum(r.contado)}</b></span><span class="tag mono">${esc(r.arquivo_origem)}</span></div>
+    ${r.conflito ? `<div class="banner" style="margin-top:10px"><b>Divergência</b><span>${esc(r.conflito)}</span></div>` : ''}
+    <div class="fld"><label>Valor declarado (vai para o fechamento)</label><input class="num" id="eDecl" inputmode="decimal" value="${r.status === 'nao_contado' ? '' : fnum(r.declarado)}" placeholder="${r.status === 'nao_contado' ? 'NC — digite para declarar' : ''}"></div>
+    <div class="fld"><label>Nota</label><input id="eNota" value="${esc(r.nota)}" placeholder="opcional"></div>
+    <div class="btns">${r.conflito ? '<button class="btn" id="eRes">Marcar divergência como resolvida</button>' : ''}<button class="btn" id="eRest">Restaurar contado</button><button class="btn pri" id="eOk">Salvar</button></div>`
+    : `<p class="muted">Sem contagem registrada para este dia.</p>
+    <div class="fld"><label>Lançar valor declarado manualmente</label><input class="num" id="eDecl" inputmode="decimal"></div>
+    <div class="fld"><label>Nota</label><input id="eNota" placeholder="ex.: contagem em papel"></div>
+    <div class="btns"><button class="btn pri" id="eOk">Lançar</button></div>`;
+  abrirDlg(`<h3><span>${esc(it.nome)}</span><span class="mono muted" style="font-size:14px">${D.br(d)}</span></h3>${corpo}`);
+  const inp = $('#eDecl'); inp.focus(); inp.select();
+  const salvar = () => {
+    const v = pnum(inp.value), nota = $('#eNota').value.trim();
+    if (inp.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
+    if (r) {
+      if (v === null && r.status === 'nao_contado') { r.nota = nota; }
+      else { r.declarado = v; if (r.status === 'nao_contado' && v !== null) r.status = 'declarado'; r.nota = nota; r.revisado_em = agora(); }
+    } else if (v !== null) {
+      S.bd.set(k(d, cod), { data: d, codigo: cod, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: null, declarado: v, status: 'declarado', media_pob: '', ultimo_rancho: '', arquivo_origem: 'manual', aparelho: '', gerado_em: '', importado_em: agora(), revisado_em: agora(), nota, conflito: '' });
+    }
+    fecharDlg(); salvarDepois(); render();
+  };
+  $('#eOk').onclick = salvar; inp.onkeydown = e => { if (e.key === 'Enter') salvar(); };
+  if ($('#eRest')) $('#eRest').onclick = () => { r.declarado = r.contado; if (r.status === 'declarado') r.status = r.contado === null ? 'nao_contado' : 'contado'; r.revisado_em = ''; fecharDlg(); salvarDepois(); render(); };
+  if ($('#eRes')) $('#eRes').onclick = () => { r.conflito = ''; fecharDlg(); salvarDepois(); render(); };
+}
+function blocoExcel(qz) {
+  // Linhas 7–78 da aba da quinzena; colunas D (anterior) → datas → contagem atual. Linhas de grupo ficam vazias.
+  const linhas = window.CURVA_A_LINHAS_EXCEL || {}; const porLinha = {}; Object.entries(linhas).forEach(([c, r]) => porLinha[r] = c);
+  const cols = colunasExcel(qz); const max = Math.max(...Object.values(linhas)), min = Math.min(...Object.values(linhas));
+  const out = [];
+  for (let r = min; r <= max; r++) {
+    const cod = porLinha[r];
+    if (!cod) { out.push(''); continue; }
+    const v = [fnum(anteriorDe(qz, cod))];
+    cols.forEach(d => { const x = reg(d, cod); v.push(!x ? '' : x.status === 'nao_contado' ? '' : fnum(x.declarado)); });
+    v.push(fnum(atualDe(qz, cod)));
+    out.push(v.join('\t'));
+  }
+  return { tsv: out.join('\r\n'), linhaIni: min, colFim: qz.q === 1 ? 'T' : 'U' };
+}
+async function copiarExcel() {
+  const qz = qzDeChave(S.qz), b = blocoExcel(qz);
+  let ok = false; try { await navigator.clipboard.writeText(b.tsv); ok = true; } catch (e) {}
+  abrirDlg(`<h3>Copiar para a planilha da empresa</h3>
+    <p>${ok ? '✔ Os valores da quinzena foram <b>copiados</b>.' : 'Selecione o texto abaixo e copie (Ctrl+C).'} Agora, na planilha da comissaria:</p>
+    <ol><li>Abra a aba <b class="mono">CURVA A-QUINZENA ${qz.q}</b>.</li><li>Clique na célula <b class="mono">D${b.linhaIni}</b> (Contagem anterior do primeiro item).</li><li>Cole com <b>Ctrl+V</b>. O bloco preenche de <span class="mono">D${b.linhaIni}</span> até <span class="mono">${b.colFim}78</span>: contagem anterior, todos os dias e a contagem atual, pulando as linhas de grupo.</li></ol>
+    <p class="muted" style="font-size:12px">Se o Excel avisar sobre substituir dados, confirme. POB e último rancho (C2 e P2) continuam sendo preenchidos à mão.</p>
+    <textarea style="width:100%;height:120px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)" readonly>${esc(b.tsv)}</textarea>
+    <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
+}
+function baixar(nome, texto, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo || 'text/csv' })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+function csvQuinzena() {
+  const qz = qzDeChave(S.qz);
+  const linhas = [...S.bd.values()].filter(r => qz.dias.includes(r.data)).sort((a, b) => a.data.localeCompare(b.data) || C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo])).map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
+  baixar('CurvaA_SKV_' + S.qz + '.csv', toCSV(CAMPOS_BD, linhas));
+}
+function editarCab() {
+  const c = S.cab.get(S.qz) || {};
+  abrirDlg(`<h3>Cabeçalho · ${nomeQz(qzDeChave(S.qz))}</h3>
+    <div class="fld"><label>Média de POB</label><input class="num" id="cPob" value="${fnum(c.pob)}"></div>
+    <div class="fld"><label>Último rancho contabilizado</label><input type="date" id="cRan" value="${esc(c.rancho)}"></div>
+    <div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cOk">Salvar</button></div>`);
+  $('#cOk').onclick = () => { S.cab.set(S.qz, { pob: pnum($('#cPob').value), rancho: $('#cRan').value, auto: false }); fecharDlg(); salvarDepois(); render(); };
+}
+
+/* ====================== visão: indicadores ====================== */
+const fDias = v => v === null ? '—' : !Number.isFinite(v) ? '∞' : fnum(v, 1);
+function spark(serie, w, h) {
+  if (serie.length < 2) return `<svg width="${w}" height="${h}"></svg>`;
+  const vs = serie.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), d0 = serie[0].d, dn = difDias(d0, serie[serie.length - 1].d) || 1;
+  const x = d => 2 + difDias(d0, d) / dn * (w - 4), y = v => h - 3 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (h - 6);
+  const pts = serie.map(p => x(p.d).toFixed(1) + ',' + y(p.v).toFixed(1)).join(' ');
+  const last = serie[serie.length - 1];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last.d)}" cy="${y(last.v)}" r="3" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+}
+let filtroInd = 'todos';
+function vIndicadores() {
+  const qz = qzDeChave(S.qz);
+  const an = C.ITENS.map(it => ({ it, a: analisar(it.codigo, qz) }));
+  const cnt = { crit: 0, warn: 0, ok: 0, sem: 0 }; an.forEach(x => cnt[x.a.nivel]++);
+  const acima = an.filter(x => x.a.acima !== null && x.a.acima > 1.2).length;
+  let html = bannerPasta() + kpisQuinzena(qz);
+  const seg = [['crit', 'Crítico', 'var(--crit)'], ['warn', 'Atenção', 'var(--warn)'], ['ok', 'OK', 'var(--ok)'], ['sem', 'Sem dados', 'var(--nc)']];
+  html += `<div class="stack">${seg.filter(s => cnt[s[0]]).map(s => `<button style="flex:${cnt[s[0]]};background:${s[2]}" class="${filtroInd !== 'todos' && filtroInd !== s[0] ? 'off' : ''}" data-fi="${s[0]}" title="${s[1]}: ${cnt[s[0]]} itens">${s[1]} · ${cnt[s[0]]}</button>`).join('')}</div>`;
+  html += `<div class="tools"><h2>Indicadores · ${nomeQz(qz)}</h2><span class="tag ${acima ? 'warn' : ''}">${acima} item(ns) consumindo &gt; 120% do ideal</span><span class="sp"></span>
+    <select id="fInd" class="btn"><option value="todos">Todos os níveis</option>${seg.map(s => `<option value="${s[0]}" ${filtroInd === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}<option value="acima" ${filtroInd === 'acima' ? 'selected' : ''}>Acima do ideal</option></select>
+    <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}"></div>`;
+  html += `<div class="hdrrow"><span>Item</span><span>Consumo período</span><span>Consumo/dia real × ideal</span><span>Autonomia real</span><span class="opt">Autonomia ideal</span><span class="opt">Ruptura prevista</span><span>Estoque</span></div><div class="cards">`;
+  const ord = { crit: 0, warn: 1, ok: 2, sem: 3 };
+  const lista = an.filter(x => gruposFiltrados().some(g => g.id === x.it.grupo) && passaBusca(x.it))
+    .filter(x => filtroInd === 'todos' || (filtroInd === 'acima' ? x.a.acima !== null && x.a.acima > 1.2 : x.a.nivel === filtroInd))
+    .sort((p, q) => ord[p.a.nivel] - ord[q.a.nivel] || (p.a.autR ?? 1e9) - (q.a.autR ?? 1e9));
+  lista.forEach(({ it, a }) => {
+    const u = it.unidade;
+    const nivTag = { crit: '<span class="tag crit">⚠ crítico</span>', warn: '<span class="tag warn">⚠ atenção</span>', ok: '<span class="tag ok">✓ ok</span>', sem: '<span class="tag">sem dados</span>' }[a.nivel];
+    html += `<div class="card ${a.nivel === 'ok' ? '' : a.nivel}" data-item="${it.codigo}">
+      <div><div class="nm">${esc(it.nome)}</div><div class="meta"><span class="tag u">${u}</span>${nivTag}${a.sus.size ? `<span class="tag crit">⚠ ${a.sus.size} valor(es) suspeito(s)</span>` : ''}${a.nEnt ? `<span class="tag inc">▲ ${a.nEnt} entrada(s) inferida(s)</span>` : ''}${a.acima !== null && a.acima > 1.2 ? `<span class="tag warn">${Math.round(a.acima * 100)}% do ideal</span>` : ''}</div></div>
+      <div class="met"><b>${fnum(a.cons, 1) || '0'}</b><span>${u} em ${a.dias} dia(s)</span></div>
+      <div class="met"><b>${a.cd === null ? '—' : fnum(a.cd, 2)} <span class="muted" style="font-size:12px">× ${a.idealD === null ? '—' : fnum(a.idealD, 2)}</span></b><span>${u}/dia${a.porPob !== null ? ' · ' + fnum(a.porPob, 3) + '/pessoa' : ''}</span></div>
+      <div class="met"><b>${fDias(a.autR)}</b><span>dias</span></div>
+      <div class="met opt"><b>${fDias(a.autI)}</b><span>dias</span></div>
+      <div class="met opt"><b>${a.ruptura ? D.br(a.ruptura, true) : '—'}</b><span>${a.atual ? 'estoque ' + fnum(a.atual.v) + ' ' + u : ''}</span></div>
+      <div>${spark(a.serie, 120, 34)}</div></div>`;
+  });
+  html += lista.length ? '</div>' : '<div class="empty">Nenhum item neste filtro.</div></div>';
+  html += `<p class="muted" style="font-size:12px;margin-top:12px">Consumo calculado pelas quedas de estoque entre contagens consecutivas (a partir da última contagem da quinzena anterior). Subidas são tratadas como entradas inferidas e não contam como consumo. Valores suspeitos (picos isolados) ficam fora do cálculo até serem corrigidos. Autonomia real = estoque atual ÷ consumo diário real. Ideal = parâmetro “Consumo Ideal Semanal” ÷ 7.</p>`;
+  return html;
+}
+function detalheItem(cod) {
+  const it = MAPA[cod];
+  // série completa do BD
+  const serie = [...S.bd.values()].filter(r => r.codigo === cod && r.status !== 'nao_contado' && r.declarado !== null).sort((a, b) => a.data.localeCompare(b.data)).map(r => ({ d: r.data, v: r.declarado }));
+  const ult = serie.slice(-60);
+  // consumo por mês
+  const meses = {}; for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; const m = serie[i].d.slice(0, 7); meses[m] = meses[m] || { c: 0, e: 0 }; if (dv < 0) meses[m].c -= dv; else meses[m].e += dv; }
+  const p = S.param.get(cod) || {};
+  abrirDlg(`<h3><span>${esc(it.nome)}</span><span class="tag u">${it.unidade}</span></h3>
+    <div class="panel" style="box-shadow:none"><h3 style="font-size:14px">Estoque declarado · últimos ${ult.length} registros</h3><div class="chart" id="chart">${grafico(ult, 760, 220)}<div class="tip" id="tip"></div></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>estoque</span><span><span style="color:var(--inc)">▲</span> entrada inferida</span></div></div>
+    <table class="t"><thead><tr><th>Mês</th><th class="r">Consumo</th><th class="r">Entradas inferidas</th><th class="r">Ideal no mês (aprox.)</th></tr></thead><tbody>
+    ${Object.entries(meses).sort().reverse().map(([m, v]) => `<tr><td class="mono">${m}</td><td class="r mono">${fnum(v.c, 1)}</td><td class="r mono">${fnum(v.e, 1)}</td><td class="r mono">${p.ideal ? fnum(p.ideal / 7 * 30, 0) : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sem histórico suficiente.</td></tr>'}
+    </tbody></table><div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
+  ligarTooltip(ult, it.unidade);
+}
+function grafico(serie, w, h) {
+  if (serie.length < 2) return '<div class="empty">Histórico insuficiente para o gráfico.</div>';
+  const P = { l: 44, r: 10, t: 10, b: 24 }, iw = w - P.l - P.r, ih = h - P.t - P.b;
+  const vs = serie.map(p => p.v), mx = Math.max(...vs) * 1.08 || 1, d0 = serie[0].d, dn = difDias(d0, serie[serie.length - 1].d) || 1;
+  const x = d => P.l + difDias(d0, d) / dn * iw, y = v => P.t + ih - v / mx * ih;
+  let g = `<svg viewBox="0 0 ${w} ${h}" id="svgc">`;
+  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); g += `<line x1="${P.l}" x2="${w - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line2)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${fnum(v, 0)}</text>`; }
+  const passo = Math.max(1, Math.ceil(serie.length / 8));
+  serie.forEach((p, i) => { if (i % passo === 0) g += `<text x="${x(p.d)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${D.br(p.d, true).slice(0, 5)}</text>`; });
+  g += `<polyline points="${serie.map(p => x(p.d) + ',' + y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  serie.forEach((p, i) => { if (i && p.v > serie[i - 1].v) g += `<text x="${x(p.d)}" y="${y(p.v) - 7}" text-anchor="middle" font-size="10" fill="var(--inc)">▲</text>`; });
+  g += `<line id="xh" y1="${P.t}" y2="${P.t + ih}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="xc" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" opacity="0"/>`;
+  g += `<rect x="${P.l}" y="${P.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
+  grafico._esc = { x, y, w };
+  return g;
+}
+function ligarTooltip(serie, un) {
+  const hit = document.getElementById('hit'); if (!hit) return;
+  const svg = document.getElementById('svgc'), tip = document.getElementById('tip'), { x, y, w } = grafico._esc;
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * w;
+    let best = serie[0]; serie.forEach(p => { if (Math.abs(x(p.d) - mx) < Math.abs(x(best.d) - mx)) best = p; });
+    const xh = document.getElementById('xh'), xc = document.getElementById('xc');
+    xh.setAttribute('x1', x(best.d)); xh.setAttribute('x2', x(best.d)); xh.setAttribute('opacity', 1);
+    xc.setAttribute('cx', x(best.d)); xc.setAttribute('cy', y(best.v)); xc.setAttribute('opacity', 1);
+    tip.style.left = (x(best.d) / w * r.width) + 'px';
+    tip.style.top = (y(best.v) * r.width / w) + 'px';
+    tip.innerHTML = `<b>${D.br(best.d)}</b> · ${fnum(best.v)} ${un}`; tip.style.opacity = 1;
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.opacity = 0; document.getElementById('xh').setAttribute('opacity', 0); document.getElementById('xc').setAttribute('opacity', 0); });
+}
+
+/* ====================== visão: parâmetros ====================== */
+function vParametros() {
+  let html = bannerPasta() + `<div class="tools"><h2>Parâmetros · Consumo Ideal Semanal</h2><span class="muted">Definidos pela empresa · a comissaria pode alterar. Gravados em <span class="mono">${PASTA_BD}/${ARQ_PAR}</span>.</span></div>`;
+  html += `<table class="t"><thead><tr><th>Item</th><th>UNI</th><th class="r">Ideal semanal</th><th class="r">Ideal diário</th><th>Origem</th><th>Alterado em</th></tr></thead><tbody>`;
+  gruposFiltrados().forEach(g => {
+    html += `<tr><td colspan="6" style="background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600">${esc(g.nome)}</td></tr>`;
+    g.itens.filter(passaBusca).forEach(it => {
+      const p = S.param.get(it.codigo) || {};
+      html += `<tr><td>${esc(it.nome)}</td><td class="mono muted">${it.unidade}</td><td class="r"><input data-par="${it.codigo}" value="${fnum(p.ideal)}" placeholder="—"></td><td class="r mono">${p.ideal ? fnum(p.ideal / 7, 2) : '—'}</td><td>${p.origem === 'comissaria' ? '<span class="tag warn">comissaria</span>' : '<span class="tag">empresa</span>'}</td><td class="mono muted">${esc(p.alterado_em)}</td></tr>`;
+    });
+  });
+  return html + '</tbody></table>';
+}
+
+/* ====================== visão: importações ====================== */
+function vImportacoes() {
+  const confl = [...S.bd.values()].filter(r => r.conflito);
+  let html = bannerPasta() + `<div class="tools"><h2>Importações</h2><span class="muted">Arquivos <span class="mono">CurvaA_SKV_Contagem_*.csv</span> na pasta e em subpastas de 1 nível. O BD fica em <span class="mono">${PASTA_BD}/${ARQ_BD}</span> (cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>).</span><span class="sp"></span><button class="btn" data-act="impArq">Importar arquivos manualmente</button><button class="btn" data-act="baixarBD">⇩ Baixar BD</button></div>`;
+  if (confl.length) {
+    html += `<div class="panel"><h3>⚠ Divergências de reenvio (${confl.length})</h3><table class="t"><thead><tr><th>Data</th><th>Item</th><th class="r">Declarado</th><th>Descrição</th><th></th></tr></thead><tbody>`;
+    confl.sort((a, b) => a.data.localeCompare(b.data)).forEach(r => html += `<tr><td class="mono">${D.br(r.data)}</td><td>${esc(r.item)}</td><td class="r mono">${fnum(r.declarado)}</td><td style="font-size:12px">${esc(r.conflito)}</td><td><button class="btn sm" data-res="${k(r.data, r.codigo)}">Resolvido</button></td></tr>`);
+    html += `</tbody></table><div class="btns"><button class="btn" data-act="resTodos">Marcar todas como resolvidas…</button></div></div>`;
+  }
+  html += `<div class="panel"><h3>Arquivos na pasta (${S.arquivos.length})</h3>`;
+  if (!S.arquivos.length) html += `<div class="empty">${S.pasta ? 'Nenhum arquivo de contagem encontrado.' : 'Defina a pasta para listar os arquivos.'}</div>`;
+  else {
+    html += `<table class="t"><thead><tr><th>Arquivo</th><th>Data da contagem</th><th>Situação</th><th class="r">Tamanho</th></tr></thead><tbody>`;
+    [...S.arquivos].reverse().forEach(a => { const m = a.nome.match(RE_CONT); html += `<tr><td class="mono" style="font-size:12px">${esc(a.caminho)}</td><td class="mono">${m ? D.br(m[1]) : ''}</td><td>${a.status === 'erro' ? `<span class="tag crit">erro: ${esc(a.erro)}</span>` : a.info ? `<span class="tag ok">importado agora · ${a.info.novos} reg.</span>` : '<span class="tag">importado</span>'}</td><td class="r mono muted">${(a.file.size / 1024).toFixed(1)} KB</td></tr>`; });
+    html += '</tbody></table>';
+  }
+  return html + '</div>';
+}
+
+/* ====================== visão: containers (prévia / em desenvolvimento) ====================== */
+const CONTAINERS_ATIVO = false; // ← etapa futura: mudar para true quando o módulo for liberado
+const CTN_CAMPOS = ['numero', 'genero', 'saida_porto', 'previsao_entrega', 'recebido_em', 'descarregado_em', 'desembarcado_em', 'status', 'rt', 'observacoes'];
+const CTN_ETAPAS = [['pedido', 'Pedido / saída do porto'], ['transito', 'Em trânsito'], ['recebido', 'Recebido a bordo'], ['descarregado', 'Descarregado'], ['desembarcado', 'Desembarcado']];
+const CTN = {
+  lista: [],
+  exemplo: [
+    { numero: 'CTN-0001', genero: 'Secos', saida_porto: '2026-11-03', previsao_entrega: '2026-11-10', recebido_em: '2026-11-10', descarregado_em: '2026-11-11', desembarcado_em: '2026-11-14', status: 'desembarcado', rt: 'RT-000', observacoes: 'Exemplo' },
+    { numero: 'CTN-0002', genero: 'Congelados', saida_porto: '2026-11-20', previsao_entrega: '2026-11-27', recebido_em: '2026-11-27', descarregado_em: '', desembarcado_em: '', status: 'recebido', rt: '', observacoes: 'A descarregar' },
+    { numero: 'CTN-0003', genero: 'Hortifruti', saida_porto: '2026-11-25', previsao_entrega: '2026-11-29', recebido_em: '', descarregado_em: '', desembarcado_em: '', status: 'transito', rt: '', observacoes: 'Exemplo' },
+    { numero: 'CTN-0004', genero: 'Limpeza', saida_porto: '2026-11-30', previsao_entrega: '2026-12-06', recebido_em: '', descarregado_em: '', desembarcado_em: '', status: 'pedido', rt: '', observacoes: 'Exemplo' },
+  ],
+  status(c) { return c.desembarcado_em ? 'desembarcado' : c.descarregado_em ? 'descarregado' : c.recebido_em ? 'recebido' : c.saida_porto && c.saida_porto <= hoje() ? 'transito' : 'pedido'; },
+  atrasado(c) { return !c.recebido_em && c.previsao_entrega && c.previsao_entrega < hoje(); },
+  async carregar() { if (!CONTAINERS_ATIVO || !S.pasta || S.perm !== 'granted') return; const t = await lerTexto(await subdir(PASTA_BD, true), ARQ_CTN); this.lista = t ? parseCSV(t) : []; },
+  async salvar() { if (!CONTAINERS_ATIVO) return; await gravar(await subdir(PASTA_BD, true), ARQ_CTN, toCSV(CTN_CAMPOS, this.lista)); },
+  add(c) { c.status = this.status(c); this.lista.push(c); return this.salvar(); },
+};
+function vContainers() {
+  const dados = CONTAINERS_ATIVO ? CTN.lista : CTN.exemplo;
+  let html = `<div class="tools"><h2>Controle de Containers</h2><span class="ribbon">✦ EM DESENVOLVIMENTO · PRÉVIA</span></div>
+    <div class="banner info"><b>Próxima etapa</b><span>Substituirá a aba <span class="mono">CTNS</span> da planilha: envio × recebimento de containers do mês, com previsão de entrega, descarga, desembarque e nº de RT — e ligação futura com as <b>entradas de rancho</b> nas contagens. Os dados abaixo são <b>exemplos</b>; nada é gravado.</span></div>`;
+  html += `<div class="kpis"><div class="kpi"><b>${dados.length}</b><span>containers no mês</span></div><div class="kpi"><b>${dados.filter(c => CTN.status(c) === 'transito').length}</b><span>em trânsito</span></div><div class="kpi warn"><b>${dados.filter(c => CTN.status(c) === 'recebido').length}</b><span>a descarregar</span></div><div class="kpi ${dados.some(c => CTN.atrasado(c)) ? 'crit' : ''}"><b>${dados.filter(c => CTN.atrasado(c)).length}</b><span>com entrega atrasada</span></div><div class="kpi"><b>${dados.filter(c => CTN.status(c) === 'desembarcado').length}</b><span>desembarcados</span></div></div>`;
+  html += `<div class="kanban preview ${CONTAINERS_ATIVO ? '' : 'ghost'}">` + CTN_ETAPAS.map(([id, nome]) => {
+    const cs = dados.filter(c => CTN.status(c) === id);
+    return `<div class="col"><h4><span>${nome}</span><span class="mono muted">${cs.length}</span></h4>${cs.map(c => `<div class="ctn ${CTN.atrasado(c) ? 'atr' : ''}"><b>${esc(c.numero)}</b> · ${esc(c.genero)}<div class="muted">prev. ${D.br(c.previsao_entrega, true)}${c.rt ? ' · ' + esc(c.rt) : ''}</div><div class="muted">${esc(c.observacoes)}</div></div>`).join('')}</div>`;
+  }).join('') + `</div><div class="btns" style="justify-content:flex-start"><button class="btn pri" disabled title="Disponível na próxima etapa">+ Novo container</button><button class="btn" disabled>Importar aba CTNS</button><button class="btn" disabled>⇩ CSV do mês</button></div>`;
+  return html;
+}
+
+/* ====================== render geral ====================== */
+function render() {
+  renderTopo(); renderTree();
+  document.querySelectorAll('nav .nv[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  const m = $('#main');
+  const fn = { quinzena: vQuinzena, indicadores: vIndicadores, parametros: vParametros, importacoes: vImportacoes, containers: vContainers }[S.view];
+  const sc = m.querySelector('.gridwrap'); const pos = sc ? [sc.scrollLeft, sc.scrollTop] : null;
+  m.innerHTML = fn();
+  const sc2 = m.querySelector('.gridwrap'); if (sc2 && pos) { sc2.scrollLeft = pos[0]; sc2.scrollTop = pos[1]; }
+  const b = $('#busca'); if (b) b.oninput = e => { S.busca = e.target.value; const p = e.target.selectionStart; render(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(p, p); };
+  const fi = $('#fInd'); if (fi) fi.onchange = e => { filtroInd = e.target.value; render(); };
+}
+function abrirDlg(html) { $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
+function fecharDlg() { $('#dlg').close(); }
+function dlgSemFS() {
+  abrirDlg(`<h3>Importar arquivos</h3><p>Selecione os CSVs de contagem (pode selecionar vários) e, se existir, o arquivo <span class="mono">${ARQ_BD}</span> atual.</p><input type="file" id="fArq" multiple accept=".csv"><div class="btns"><button class="btn" data-close>Fechar</button></div>`);
+  $('#fArq').onchange = async e => {
+    const fs = [...e.target.files]; let n = 0;
+    const bd = fs.find(f => f.name === ARQ_BD); if (bd) bdDeTexto(await bd.text());
+    const pr = fs.find(f => f.name === ARQ_PAR); if (pr) parDeTexto(await pr.text());
+    for (const f of fs.filter(f => RE_CONT.test(f.name))) { const r = importarCSV(f.name, await f.text()); if (r.ok) n++; }
+    fecharDlg(); await salvarTudo(); montarQuinzenas(); render(); toast(n + ' arquivo(s) importado(s). Use “Baixar BD” para guardar o banco de dados.');
+  };
+}
+function ajuda() {
+  abrirDlg(`<h3>Como funciona</h3>
+  <ol><li>Quem conta envia o CSV do dia pelo WhatsApp corporativo.</li><li>A comissaria salva o arquivo na <b>pasta da Curva A</b> (a mesma sempre).</li><li>Esta página lembra a pasta e importa os arquivos novos sozinha: ao abrir, a cada ${AUTO_MIN} minutos e ao clicar em <b>Atualizar</b>.</li><li>Tudo vai para o banco de dados <span class="mono">${PASTA_BD}/${ARQ_BD}</span>, com cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>.</li><li>Na grade da quinzena, clique em um valor para declarar o valor correto (o contado original fica guardado).</li><li><b>Copiar para o Excel</b> leva a quinzena inteira para a planilha da empresa com um Ctrl+V.</li></ol>
+  <p class="muted" style="font-size:12px">Ao reabrir a página, o navegador pode pedir para permitir o acesso à pasta. Escolha “Permitir em todas as visitas”. Versão ${VER} · lista v${C.VERSAO_LISTA}.</p>
+  <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
+}
+
+/* ====================== eventos ====================== */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-close]')) return fecharDlg();
+  if (t === $('#dlg')) return fecharDlg();
+  const nv = t.closest('nav .nv[data-v]'); if (nv) { S.view = nv.dataset.v; render(); return; }
+  const g = t.closest('#tree .nv'); if (g) { S.grupo = g.dataset.g; render(); return; }
+  const c = t.closest('td.c'); if (c) return editarCelula(c.dataset.d, c.dataset.c);
+  const card = t.closest('.card[data-item]'); if (card) return detalheItem(card.dataset.item);
+  const fi = t.closest('[data-fi]'); if (fi) { filtroInd = filtroInd === fi.dataset.fi ? 'todos' : fi.dataset.fi; render(); return; }
+  const rs = t.closest('[data-res]'); if (rs) { const r = S.bd.get(rs.dataset.res); if (r) r.conflito = ''; salvarDepois(); render(); return; }
+  const a = t.closest('[data-act]'); if (!a) return;
+  ({ pasta: definirPasta, reconectar, copiar: copiarExcel, csvQz: csvQuinzena, cab: editarCab, impArq: dlgSemFS,
+     baixarBD: () => baixar(ARQ_BD, bdParaTexto()),
+     resTodos: () => { abrirDlg(`<h3>Marcar todas como resolvidas?</h3><p>As divergências deixam de aparecer. Os valores declarados não mudam.</p><div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okRes">Confirmar</button></div>`); $('#okRes').onclick = () => { S.bd.forEach(r => r.conflito = ''); fecharDlg(); salvarDepois(); render(); }; },
+  }[a.dataset.act] || (() => {}))();
+});
+document.addEventListener('change', e => {
+  const p = e.target.closest('[data-par]'); if (!p) return;
+  const v = pnum(p.value); if (p.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
+  S.param.set(p.dataset.par, { ideal: v, origem: 'comissaria', alterado_em: agora() }); salvarDepois(); render();
+});
+$('#selQz').onchange = e => { S.qz = e.target.value; render(); };
+$('#bAtualizar').onclick = () => atualizar(true);
+$('#bPasta').onclick = () => temFS ? definirPasta() : dlgSemFS();
+$('#chPasta').onclick = () => { if (S.pasta && S.perm !== 'granted') reconectar(); };
+$('#bAjuda').onclick = ajuda;
+function tema(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('curvaA.g.tema', t); } catch (e) {} }
+let tm = null; try { tm = localStorage.getItem('curvaA.g.tema'); } catch (e) {}
+tema(tm || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#bTema').onclick = () => tema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') atualizar(false); });
+window.addEventListener('beforeunload', e => { if (S.sujo) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ====================== início ====================== */
+(async () => {
+  const cache = await idb.get('cache');
+  if (cache) { bdDeTexto(cache.bd || ''); parDeTexto(cache.par); cabDeTexto(cache.cab); } else parDeTexto(null);
+  await restaurarPasta();
+  montarQuinzenas(); render();
+  if (S.pasta && S.perm === 'granted') await atualizar(false);
+  setInterval(() => atualizar(false), AUTO_MIN * 60000);
+  window.__g = { S, importarCSV, atualizar, render, montarQuinzenas, blocoExcel, qzDeChave, analisar };
+})();
+})();
+</script>
+</body>
+</html>
