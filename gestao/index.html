@@ -336,7 +336,9 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>
 (() => {
 'use strict';
-const VER = '1.0.1';
+const VER = '1.0.2';
+const URL_SITE = 'https://f-almeida90.github.io/curva-a-skv/';
+let versaoNova = null;
 const C = window.CURVA_A, D = window.CurvaDatas;
 const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
 const $ = s => document.querySelector(s);
@@ -420,12 +422,19 @@ async function restaurarPasta() {
 async function subdir(nome, criar) { return S.pasta.getDirectoryHandle(nome, { create: !!criar }); }
 async function lerTexto(dirH, nome) { try { const fh = await dirH.getFileHandle(nome); return await (await fh.getFile()).text(); } catch (e) { return null; } }
 async function gravar(dirH, nome, texto) { const fh = await dirH.getFileHandle(nome, { create: true }); const w = await fh.createWritable(); await w.write(texto); await w.close(); }
+async function ehContagem(f) {
+  try { const cab = (await f.slice(0, 400).text()).replace(/^\ufeff/, '').split(/\r?\n/)[0]; return /(^|;)data_contagem(;|$)/.test(cab) && /(^|;)codigo(;|$)/.test(cab); } catch (e) { return false; }
+}
 async function listarContagens() {
   // raiz da pasta + subpastas de 1 nível (exceto _BD)
   const out = [];
   async function varre(dir, prefixo) {
     for await (const [nome, h] of dir.entries()) {
-      if (h.kind === 'file' && RE_CONT.test(nome)) { const f = await h.getFile(); out.push({ nome, caminho: prefixo + nome, file: f }); }
+      if (h.kind === 'file' && /\.csv$/i.test(nome)) {
+        // reconhece pelo conteúdo (cabeçalho do app), não só pelo nome: cópias como "arquivo (1).csv" também entram
+        const f = await h.getFile();
+        if (RE_CONT.test(nome) || await ehContagem(f)) out.push({ nome, caminho: prefixo + nome, file: f });
+      }
       else if (h.kind === 'directory' && !prefixo && nome !== PASTA_BD && !nome.startsWith('.')) await varre(h, nome + '/');
     }
   }
@@ -518,7 +527,8 @@ function importarCSV(nome, txt) {
   const cab = S.cab.get(qk) || { pob: null, rancho: '', auto: true };
   if (cab.auto !== false) { if (pnum(l0.media_pob) !== null) cab.pob = pnum(l0.media_pob); if (l0.ultimo_rancho) cab.rancho = l0.ultimo_rancho; cab.auto = true; S.cab.set(qk, cab); }
   S.importados.set(nome, true);
-  return { ok: true, novos, conf, data: l0.data_contagem };
+  const datas = linhas.map(l => l.data_contagem).filter(Boolean).sort();
+  return { ok: true, novos, conf, data: datas[0], ate: datas[datas.length - 1] };
 }
 let atualizando = false;
 async function atualizar(manual) {
@@ -641,7 +651,23 @@ function kpisQuinzena(qz) {
     <div class="kpi ${sus ? 'crit' : ''}"><b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
     <div class="kpi ${conf ? 'warn' : ''}"><b>${conf}</b><span>divergências de reenvio</span></div></div>`;
 }
+async function checarVersao() {
+  if (location.protocol !== 'file:') return; // a versão online já é sempre a mais recente
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const j = await (await fetch(URL_SITE + 'versao.json?t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' })).json();
+    const n = v => v.split('.').map(Number).reduce((a, x) => a * 1000 + x, 0);
+    if (j.gestao && n(j.gestao) > n(VER)) { versaoNova = j.gestao; render(); }
+  } catch (e) { /* sem internet: segue com a versão atual */ }
+}
+function bannerVersao() {
+  return versaoNova ? `<div class="banner info"><b>Nova versão ${esc(versaoNova)}</b><span>Esta Gestão é a versão ${VER}. Baixe a nova e substitua o arquivo <span class="mono">CurvaA_Gestao.html</span> — a pasta e os dados continuam.</span><span class="sp"></span><a class="btn pri sm" href="${URL_SITE}gestao/" target="_blank" rel="noopener">Abrir para baixar</a></div>` : '';
+}
 function bannerPasta() {
+  const bv = bannerVersao();
+  return bv + bannerPasta0();
+}
+function bannerPasta0() {
   if (!temFS) return `<div class="banner"><b>Atenção</b><span>Este navegador não permite lembrar a pasta. Use o Microsoft Edge ou o Google Chrome. Enquanto isso, use <b>Importar arquivos</b> e <b>Baixar BD</b>.</span><span class="sp"></span><button class="btn sm" data-act="impArq">Importar arquivos</button><button class="btn sm" data-act="baixarBD">Baixar BD</button></div>`;
   if (!S.pasta) return `<div class="banner info"><b>Primeiro uso</b><span>Defina a pasta onde ficam os CSVs recebidos pelo WhatsApp. Ela será lembrada — não é preciso indicar de novo.</span><span class="sp"></span><button class="btn pri sm" data-act="pasta">Definir pasta</button></div>`;
   if (S.perm !== 'granted') return `<div class="banner"><b>Reconectar pasta</b><span>Por segurança o navegador pede confirmação para voltar a usar a pasta <span class="mono">${esc(S.pasta.name)}</span>. Escolha <b>“Permitir em todas as visitas”</b> para não precisar mais.</span><span class="sp"></span><button class="btn pri sm" data-act="reconectar">Permitir acesso</button></div>`;
@@ -863,7 +889,7 @@ function vParametros() {
 /* ====================== visão: importações ====================== */
 function vImportacoes() {
   const confl = [...S.bd.values()].filter(r => r.conflito);
-  let html = bannerPasta() + `<div class="tools"><h2>Importações</h2><span class="muted">Arquivos <span class="mono">CurvaA_SKV_Contagem_*.csv</span> na pasta e em subpastas de 1 nível. O BD fica em <span class="mono">${PASTA_BD}/${ARQ_BD}</span> (cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>).</span><span class="sp"></span><button class="btn" data-act="impArq">Importar arquivos manualmente</button><button class="btn" data-act="baixarBD">⇩ Baixar BD</button></div>`;
+  let html = bannerPasta() + `<div class="tools"><h2>Importações</h2><span class="muted">CSVs de contagem do app na pasta e em subpastas de 1 nível — reconhecidos pelo conteúdo, mesmo renomeados (ex.: “(1)” do WhatsApp). O BD fica em <span class="mono">${PASTA_BD}/${ARQ_BD}</span> (cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>).</span><span class="sp"></span><button class="btn" data-act="impArq">Importar arquivos manualmente</button><button class="btn" data-act="baixarBD">⇩ Baixar BD</button></div>`;
   if (confl.length) {
     html += `<div class="panel"><h3>⚠ Divergências de reenvio (${confl.length})</h3><table class="t"><thead><tr><th>Data</th><th>Item</th><th class="r">Declarado</th><th>Descrição</th><th></th></tr></thead><tbody>`;
     confl.sort((a, b) => a.data.localeCompare(b.data)).forEach(r => html += `<tr><td class="mono">${D.br(r.data)}</td><td>${esc(r.item)}</td><td class="r mono">${fnum(r.declarado)}</td><td style="font-size:12px">${esc(r.conflito)}</td><td><button class="btn sm" data-res="${k(r.data, r.codigo)}">Resolvido</button></td></tr>`);
@@ -873,7 +899,7 @@ function vImportacoes() {
   if (!S.arquivos.length) html += `<div class="empty">${S.pasta ? 'Nenhum arquivo de contagem encontrado.' : 'Defina a pasta para listar os arquivos.'}</div>`;
   else {
     html += `<table class="t"><thead><tr><th>Arquivo</th><th>Data da contagem</th><th>Situação</th><th class="r">Tamanho</th></tr></thead><tbody>`;
-    [...S.arquivos].reverse().forEach(a => { const m = a.nome.match(RE_CONT); html += `<tr><td class="mono" style="font-size:12px">${esc(a.caminho)}</td><td class="mono">${m ? D.br(m[1]) : ''}</td><td>${a.status === 'erro' ? `<span class="tag crit">erro: ${esc(a.erro)}</span>` : a.info ? `<span class="tag ok">importado agora · ${a.info.novos} reg.</span>` : '<span class="tag">importado</span>'}</td><td class="r mono muted">${(a.file.size / 1024).toFixed(1)} KB</td></tr>`; });
+    [...S.arquivos].reverse().forEach(a => { const m = a.nome.match(RE_CONT); const per = a.info && a.info.ate && a.info.ate !== a.info.data ? D.br(a.info.data) + ' a ' + D.br(a.info.ate) : a.info ? D.br(a.info.data) : m ? D.br(m[1]) : ''; html += `<tr><td class="mono" style="font-size:12px">${esc(a.caminho)}</td><td class="mono">${per}</td><td>${a.status === 'erro' ? `<span class="tag crit">erro: ${esc(a.erro)}</span>` : a.info ? `<span class="tag ok">importado agora · ${a.info.novos} reg.</span>` : '<span class="tag">importado</span>'}</td><td class="r mono muted">${(a.file.size / 1024).toFixed(1)} KB</td></tr>`; });
     html += '</tbody></table>';
   }
   return html + '</div>';
@@ -929,7 +955,7 @@ function dlgSemFS() {
     const fs = [...e.target.files]; let n = 0;
     const bd = fs.find(f => f.name === ARQ_BD); if (bd) bdDeTexto(await bd.text());
     const pr = fs.find(f => f.name === ARQ_PAR); if (pr) parDeTexto(await pr.text());
-    for (const f of fs.filter(f => RE_CONT.test(f.name))) { const r = importarCSV(f.name, await f.text()); if (r.ok) n++; }
+    for (const f of fs.filter(f => f.name !== ARQ_BD && f.name !== ARQ_PAR && /\.csv$/i.test(f.name))) { const r = importarCSV(f.name, await f.text()); if (r.ok) n++; }
     fecharDlg(); await salvarTudo(); montarQuinzenas(); render(); toast(n + ' arquivo(s) importado(s). Use “Baixar BD” para guardar o banco de dados.');
   };
 }
@@ -982,7 +1008,8 @@ window.addEventListener('beforeunload', e => { if (S.sujo) { e.preventDefault();
   montarQuinzenas(); render();
   if (S.pasta && S.perm === 'granted') await atualizar(false);
   setInterval(() => atualizar(false), AUTO_MIN * 60000);
-  window.__g = { S, importarCSV, atualizar, render, montarQuinzenas, blocoExcel, qzDeChave, analisar };
+  checarVersao();
+  window.__g = { S, importarCSV, atualizar, listarContagens, render, montarQuinzenas, blocoExcel, qzDeChave, analisar };
 })();
 })();
 </script>
