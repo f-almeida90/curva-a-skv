@@ -27,7 +27,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .cond{font-family:PlexC,Plex,sans-serif}
 .muted{color:var(--muted)}
 /* topo */
-header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
 header h1{margin:0;font-family:PlexC,sans-serif;font-weight:600;font-size:20px;white-space:nowrap}
 header h1 small{font-family:Plex,sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
 .sp{flex:1}
@@ -57,6 +57,19 @@ main{padding:16px 20px 40px;min-width:0}
 /* resumo */
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.ii{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.2px solid var(--muted);font:600 10px/1 Plex,sans-serif;font-style:normal;color:var(--muted);cursor:help;position:relative;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0;flex:none}
+.ii:hover,.ii:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.ii:hover::after,.ii:focus::after{content:attr(data-tip);position:absolute;top:22px;left:50%;transform:translateX(-50%);width:280px;background:var(--text);color:var(--bg);padding:9px 11px;border-radius:8px;font:400 12px/1.45 Plex,sans-serif;z-index:60;white-space:pre-line;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.ii.dir:hover::after,.ii.dir:focus::after{left:auto;right:-6px;transform:none}
+.kpi{position:relative}.kpi>.ii{position:absolute;top:9px;right:9px;margin:0}
+.helpc{position:relative;display:flex;flex-direction:column;align-items:center}
+.credit{position:absolute;top:37px;right:0;white-space:nowrap;font-size:9.5px;color:var(--muted);opacity:.8}
+.chip.com{gap:8px;padding:3px 6px 3px 10px}.chip.com select{border:none;background:transparent;font-weight:600;color:var(--accent);padding:2px}
+.chip.com.vazio{border-color:var(--warn);background:var(--warn-soft)}.chip.com.vazio select{color:var(--warn)}
+dialog.wide{width:min(1500px,96vw);max-width:96vw}
+td.c.fora{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line2) 4px 5px);color:var(--muted);text-align:center;cursor:default}
+td.c.fora:hover{outline:none}
+.tag.novo{background:color-mix(in srgb,var(--inc) 15%,transparent);color:var(--inc)}
 .kpi b{display:block;font-family:PlexC,sans-serif;font-size:24px;font-weight:600;line-height:1.1}
 .kpi span{font-size:12px;color:var(--muted)}
 .kpi.warn b{color:var(--warn)}.kpi.crit b{color:var(--crit)}
@@ -67,7 +80,7 @@ main{padding:16px 20px 40px;min-width:0}
 .stack button.off{opacity:.35}
 /* barra de ferramentas */
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.tools input[type=search]{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);min-width:220px}
+.tools input[type=search]{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:180px}
 .tools h2{margin:0 8px 0 0;font-family:PlexC,sans-serif;font-size:18px}
 .banner{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text);margin-bottom:12px}
 .banner.info{border-color:var(--accent);background:var(--accent-soft)}
@@ -133,7 +146,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 /* gráfico */
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:420px}
@@ -157,12 +170,13 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <header>
   <h1>Curva A · Gestão<small>Skandi Vitória · comissaria</small></h1>
   <span class="sp"></span>
+  <label class="chip com" title="Comissária a bordo: registrada em cada ajuste, parâmetro e alteração de item"><span>Comissária a bordo</span><select id="selCom"><option value="">— selecione —</option><option>Dyana</option><option>Roberta</option></select></label>
   <span class="chip" id="chPasta" title=""><i></i><span>Pasta não definida</span></span>
   <span class="chip" id="chAtual"><span class="mono">—</span></span>
   <button class="btn" id="bPasta">Definir pasta</button>
   <button class="btn pri" id="bAtualizar">⟳ Atualizar</button>
   <button class="btn ib" id="bTema" title="Tema claro/escuro">◐</button>
-  <button class="btn ib" id="bAjuda" title="Ajuda">?</button>
+  <div class="helpc"><button class="btn ib" id="bAjuda" title="Ajuda">?</button><span class="credit">Desenvolvido por Felipe Vitório</span></div>
   <a class="btn" id="bBaixar" href="index.html" download="CurvaA_Gestao.html" title="Baixar esta página para usar offline no computador">⬇ Baixar</a>
 </header>
 <div class="wrap">
@@ -187,19 +201,24 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>/*INLINE:../shared/itens.js*/</script>
 <script>/*INLINE:../shared/datas.js*/</script>
 <script>/*INLINE:../shared/parametros.js*/</script>
+<script>/*INLINE:../vendor/qrcode-generator.js*/</script>
 <script>
 (() => {
 'use strict';
-const VER = '1.0.2';
+const VER = '1.1.0';
+let comissaria = ''; try { comissaria = localStorage.getItem('curvaA.g.comissaria') || ''; } catch (e) {}
+const COMISSARIAS = ['Dyana', 'Roberta'];
 const URL_SITE = 'https://f-almeida90.github.io/curva-a-skv/';
 let versaoNova = null;
 const C = window.CURVA_A, D = window.CurvaDatas;
-const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
+let T = C.todas([]); // todos os itens já existentes (com vigência desde/até)
+function recalcT() { T = C.todas(S.alts); }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ====================== utilidades ====================== */
-const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv';
+const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv', ARQ_ALT = 'CurvaA_SKV_Itens_Alteracoes.csv';
+const CAMPOS_ALT = ['id', 'acao', 'codigo', 'grupo', 'nome', 'unidade', 'aviso', 'padrao', 'apos', 'vigencia', 'por', 'em', 'motivo'];
 const PASTA_BD = '_BD', RE_CONT = /^CurvaA_SKV_Contagem_(\d{4}-\d{2}-\d{2})(_a_\d{4}-\d{2}-\d{2})?(_r\d+)?(_[a-z0-9]+)?\.csv$/i; // aceita também lotes (ex.: _a_2026-11-29_escaneado)
 const AUTO_MIN = 2;            // atualização automática (minutos)
 const LIM_CRIT = 3, LIM_ATEN = 7; // autonomia (dias)
@@ -246,9 +265,9 @@ const S = {
   param: new Map(),       // codigo -> {ideal, origem, alterado_em}
   cab: new Map(),         // 'AAAA-MM-Qn' -> {pob, rancho}
   pasta: null, perm: 'none', ultimaAtual: null,
-  view: 'quinzena', grupo: 'TODOS', busca: '', qz: null, ocultos: new Set(), sujo: false,
+  view: 'quinzena', grupo: 'TODOS', busca: '', qz: null, ocultos: new Set(), sujo: false, alts: [],
 };
-const CAMPOS_BD = ['data', 'codigo', 'grupo', 'item', 'unidade', 'contado', 'declarado', 'status', 'media_pob', 'ultimo_rancho', 'arquivo_origem', 'aparelho', 'gerado_em', 'importado_em', 'revisado_em', 'nota', 'conflito'];
+const CAMPOS_BD = ['data', 'codigo', 'grupo', 'item', 'unidade', 'contado', 'declarado', 'status', 'media_pob', 'ultimo_rancho', 'arquivo_origem', 'aparelho', 'gerado_em', 'importado_em', 'revisado_em', 'revisado_por', 'nota', 'conflito'];
 const k = (d, c) => d + '|' + c;
 
 /* ====================== pasta (File System Access API) ====================== */
@@ -307,25 +326,27 @@ function bdDeTexto(txt) {
   });
 }
 function bdParaTexto() {
-  const linhas = [...S.bd.values()].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo]))
+  const linhas = [...S.bd.values()].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : T.ITENS.indexOf(T.MAPA[a.codigo]) - T.ITENS.indexOf(T.MAPA[b.codigo]))
     .map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
   return toCSV(CAMPOS_BD, linhas);
 }
 function parDeTexto(txt) {
   S.param.clear();
-  if (txt) parseCSV(txt).forEach(r => S.param.set(r.codigo, { ideal: pnum(r.consumo_ideal_semanal), origem: r.origem || 'empresa', alterado_em: r.alterado_em || '' }));
-  C.ITENS.forEach(it => { if (!S.param.has(it.codigo)) { const v = (window.CURVA_A_PARAM_INICIAL || {})[it.codigo]; S.param.set(it.codigo, { ideal: v === undefined ? null : v, origem: 'empresa', alterado_em: '' }); } });
+  if (txt) parseCSV(txt).forEach(r => S.param.set(r.codigo, { ideal: pnum(r.consumo_ideal_semanal), origem: r.origem || 'empresa', alterado_em: r.alterado_em || '', alterado_por: r.alterado_por || '' }));
+  T.ITENS.forEach(it => { if (!S.param.has(it.codigo)) { const v = (window.CURVA_A_PARAM_INICIAL || {})[it.codigo]; S.param.set(it.codigo, { ideal: v === undefined ? null : v, origem: 'empresa', alterado_em: '' }); } });
 }
 function parParaTexto() {
-  return toCSV(['codigo', 'item', 'unidade', 'consumo_ideal_semanal', 'consumo_ideal_diario', 'origem', 'alterado_em'],
-    C.ITENS.map(it => { const p = S.param.get(it.codigo) || {}; return { codigo: it.codigo, item: it.nome, unidade: it.unidade, consumo_ideal_semanal: fnum(p.ideal), consumo_ideal_diario: p.ideal === null || p.ideal === undefined ? '' : fnum(p.ideal / 7, 3), origem: p.origem, alterado_em: p.alterado_em }; }));
+  return toCSV(['codigo', 'item', 'unidade', 'consumo_ideal_semanal', 'consumo_ideal_diario', 'origem', 'alterado_em', 'alterado_por'],
+    T.ITENS.map(it => { const p = S.param.get(it.codigo) || {}; return { codigo: it.codigo, item: it.nome, unidade: it.unidade, consumo_ideal_semanal: fnum(p.ideal), consumo_ideal_diario: p.ideal === null || p.ideal === undefined ? '' : fnum(p.ideal / 7, 3), origem: p.origem, alterado_em: p.alterado_em, alterado_por: p.alterado_por || '' }; }));
 }
+function altDeTexto(txt) { S.alts = txt ? parseCSV(txt).filter(a => a.acao && a.codigo) : []; recalcT(); }
+function altParaTexto() { return toCSV(CAMPOS_ALT, S.alts); }
 function cabDeTexto(txt) { S.cab.clear(); if (txt) parseCSV(txt).forEach(r => S.cab.set(r.quinzena, { pob: pnum(r.media_pob), rancho: r.ultimo_rancho || '', auto: r.origem !== 'comissaria' })); }
 function cabParaTexto() { return toCSV(['quinzena', 'media_pob', 'ultimo_rancho', 'origem'], [...S.cab.entries()].sort().map(([q, v]) => ({ quinzena: q, media_pob: fnum(v.pob), ultimo_rancho: v.rancho, origem: v.auto === false ? 'comissaria' : 'app' }))); }
 
 let backupFeito = false;
 async function salvarTudo() {
-  await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+  await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto(), alt: altParaTexto() });
   if (!S.pasta || S.perm !== 'granted') { S.sujo = true; renderTopo(); return false; }
   try {
     const dBD = await subdir(PASTA_BD, true);
@@ -343,6 +364,7 @@ async function salvarTudo() {
     await gravar(dBD, ARQ_BD, bdParaTexto());
     await gravar(dBD, ARQ_PAR, parParaTexto());
     await gravar(dBD, ARQ_CAB, cabParaTexto());
+    await gravar(dBD, ARQ_ALT, altParaTexto());
     S.sujo = false; renderTopo(); return true;
   } catch (e) { S.sujo = true; renderTopo(); toast('Erro ao gravar o BD na pasta: ' + e.message, 6000); return false; }
 }
@@ -355,7 +377,7 @@ function importarCSV(nome, txt) {
   if (!linhas.length || !('data_contagem' in linhas[0]) || !('codigo' in linhas[0])) return { ok: false, erro: 'formato não reconhecido' };
   const imp = agora(); let novos = 0, conf = 0;
   linhas.forEach(l => {
-    const it = MAPA[l.codigo]; if (!it) return;
+    const it = T.MAPA[l.codigo]; if (!it) return;
     const status = l.status === 'nao_contado' ? 'nao_contado' : 'contado';
     const q = status === 'nao_contado' ? null : pnum(l.quantidade);
     const chave = k(l.data_contagem, l.codigo), ex = S.bd.get(chave);
@@ -391,7 +413,8 @@ async function atualizar(manual) {
     if (!S.pasta) { if (manual) definirPasta(); return; }
     if (S.perm !== 'granted') { if (manual) await reconectar(); return; }
     const dBD = await subdir(PASTA_BD, true);
-    const [tb, tp, tc] = await Promise.all([lerTexto(dBD, ARQ_BD), lerTexto(dBD, ARQ_PAR), lerTexto(dBD, ARQ_CAB)]);
+    const [tb, tp, tc, ta] = await Promise.all([lerTexto(dBD, ARQ_BD), lerTexto(dBD, ARQ_PAR), lerTexto(dBD, ARQ_CAB), lerTexto(dBD, ARQ_ALT)]);
+    if (ta !== null) altDeTexto(ta);
     if (tb !== null) bdDeTexto(tb);
     parDeTexto(tp); cabDeTexto(tc);
     const arqs = await listarContagens();
@@ -408,7 +431,7 @@ async function atualizar(manual) {
     }
     S.arquivos = arqs; await idb.set('assinaturas', vistos);
     S.ultimaAtual = agora();
-    if (nImp || tb === null || S.sujo) await salvarTudo(); else await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+    if (nImp || tb === null || S.sujo) await salvarTudo(); else await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto(), alt: altParaTexto() });
     if (manual || nImp) toast(nImp ? `${nImp} arquivo(s) novo(s) importado(s)${nConf ? ` · ${nConf} divergência(s)` : ''}` : 'Nenhum arquivo novo na pasta.');
     if (erros.length) toast('Arquivos com formato não reconhecido: ' + erros.join(', '), 6000);
     montarQuinzenas(); render();
@@ -483,27 +506,30 @@ function renderTopo() {
 }
 function renderTree() {
   const tot = g => g.itens.length;
-  $('#tree').innerHTML = [`<button class="nv ${S.grupo === 'TODOS' ? 'on' : ''}" data-g="TODOS">Todos <span class="n">${C.ITENS.length}</span></button>`]
-    .concat(C.GRUPOS.map(g => `<button class="nv ${S.grupo === g.id ? 'on' : ''}" data-g="${g.id}">${esc(g.nome.charAt(0) + g.nome.slice(1).toLowerCase())} <span class="n">${tot(g)}</span></button>`)).join('');
+  $('#tree').innerHTML = [`<button class="nv ${S.grupo === 'TODOS' ? 'on' : ''}" data-g="TODOS">Todos <span class="n">${T.ITENS.length}</span></button>`]
+    .concat(T.GRUPOS.map(g => `<button class="nv ${S.grupo === g.id ? 'on' : ''}" data-g="${g.id}">${esc(g.nome.charAt(0) + g.nome.slice(1).toLowerCase())} <span class="n">${tot(g)}</span></button>`)).join('');
 }
-function gruposFiltrados() { return S.grupo === 'TODOS' ? C.GRUPOS : C.GRUPOS.filter(g => g.id === S.grupo); }
+function gruposFiltrados() { return S.grupo === 'TODOS' ? T.GRUPOS : T.GRUPOS.filter(g => g.id === S.grupo); }
 function passaBusca(it) { if (!S.busca) return true; const n = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return n(it.nome).includes(n(S.busca)); }
 
 /* ====================== render: resumo ====================== */
+function info(t) { return `<span class="ii dir" tabindex="0" data-tip="${esc(t)}">i</span>`; }
+function infoC(t) { return `<span class="ii" tabindex="0" data-tip="${esc(t)}">i</span>`; }
+function itensDaQz(qz) { const cols = colunasExcel(qz), f = cols[cols.length - 1]; return T.ITENS.filter(it => (!it.desde || it.desde <= f) && (!it.ate || it.ate > qz.inicio)); }
 function kpisQuinzena(qz) {
   const dd = diasComDados(); const ate = qz.dias.filter(d => d <= hoje());
   const contados = ate.filter(d => dd.has(d)).length;
   let crit = 0, aten = 0, adj = 0, conf = 0, sus = 0;
-  C.ITENS.forEach(it => { const a = analisar(it.codigo, qz); if (a.nivel === 'crit') crit++; else if (a.nivel === 'warn') aten++; sus += a.sus.size; });
+  itensDaQz(qz).forEach(it => { const a = analisar(it.codigo, qz); if (a.nivel === 'crit') crit++; else if (a.nivel === 'warn') aten++; sus += a.sus.size; });
   S.bd.forEach(r => { if (qz.dias.includes(r.data)) { if (r.declarado !== r.contado && r.status !== 'nao_contado') adj++; if (r.conflito) conf++; } });
   const pct = ate.length ? Math.round(contados / ate.length * 100) : 0;
   return `<div class="kpis">
-    <div class="kpi"><b>${contados}/${ate.length}</b><span>dias contados até hoje · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
-    <div class="kpi ${crit ? 'crit' : ''}"><b>${crit}</b><span>autonomia &lt; ${LIM_CRIT} dias</span></div>
-    <div class="kpi ${aten ? 'warn' : ''}"><b>${aten}</b><span>autonomia &lt; ${LIM_ATEN} dias</span></div>
-    <div class="kpi ${adj ? 'warn' : ''}"><b>${adj}</b><span>valores ajustados pela comissaria</span></div>
-    <div class="kpi ${sus ? 'crit' : ''}"><b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
-    <div class="kpi ${conf ? 'warn' : ''}"><b>${conf}</b><span>divergências de reenvio</span></div></div>`;
+    <div class="kpi">${info('Dias da quinzena, até hoje, com pelo menos um CSV de contagem importado. A meta é 100%: uma contagem por dia.')}<b>${contados}/${ate.length}</b><span>dias contados até hoje · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="kpi ${crit ? 'crit' : ''}">${info(`Itens cujo estoque atual dura menos de ${LIM_CRIT} dias no ritmo de consumo real da quinzena (estoque ÷ consumo diário real). Priorizar no próximo pedido.`)}<b>${crit}</b><span>autonomia &lt; ${LIM_CRIT} dias</span></div>
+    <div class="kpi ${aten ? 'warn' : ''}">${info(`Itens com estoque para ${LIM_CRIT} a ${LIM_ATEN} dias no ritmo de consumo real. Acompanhar.`)}<b>${aten}</b><span>autonomia &lt; ${LIM_ATEN} dias</span></div>
+    <div class="kpi ${adj ? 'warn' : ''}">${info('Células em que a comissaria declarou um valor diferente do contado no celular. O valor original fica guardado no BD.')}<b>${adj}</b><span>valores ajustados pela comissaria</span></div>
+    <div class="kpi ${sus ? 'crit' : ''}">${info('Picos ou vales isolados: um dia 2,5× maior ou menor que os dois vizinhos. Normalmente é erro de digitação ou linha trocada. Ficam fora do cálculo de consumo até serem corrigidos.')}<b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
+    <div class="kpi ${conf ? 'warn' : ''}">${info('O mesmo dia chegou mais de uma vez (reenvio) com valores diferentes. Conferir em Importações e marcar como resolvido.')}<b>${conf}</b><span>divergências de reenvio</span></div></div>`;
 }
 async function checarVersao() {
   if (location.protocol !== 'file:') return; // a versão online já é sempre a mais recente
@@ -532,11 +558,10 @@ function bannerPasta0() {
 function vQuinzena() {
   const qz = qzDeChave(S.qz), cols = colunasExcel(qz), dd = diasComDados();
   const cab = S.cab.get(S.qz) || {};
-  const tamanhos = C.GRUPOS.map(g => g.itens.filter(it => [...cols].some(d => reg(d, it.codigo))).length);
-  let html = bannerPasta() + kpisQuinzena(qz);
+    let html = bannerPasta() + kpisQuinzena(qz);
   html += `<div class="tools"><h2>${nomeQz(qz)}</h2>
     <span class="tag">POB <b class="mono">${cab.pob ?? '—'}</b></span><span class="tag">Último rancho <b class="mono">${cab.rancho ? D.br(cab.rancho, true) : '—'}</b></span>
-    <button class="btn sm" data-act="cab">Editar cabeçalho</button><span class="sp"></span>
+    <button class="btn sm" data-act="cab">Editar cabeçalho</button><button class="btn sm" data-act="itens">✎ Editar / adicionar itens</button><span class="sp"></span>
     <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}">
     <button class="btn" data-act="copiar">⧉ Copiar para o Excel</button>
     <button class="btn" data-act="csvQz">⇩ CSV da quinzena</button></div>`;
@@ -545,13 +570,16 @@ function vQuinzena() {
   cols.forEach(d => { const fora = !qz.dias.includes(d); t += `<th title="${fora ? 'Dia do mês seguinte (coluna existente na planilha da empresa)' : ''}">${D.br(d, true).slice(0, 5)}<small>${dd.has(d) ? '●' : '○'}${fora ? ' ↗' : ''}</small></th>`; });
   t += `<th class="atu">Contagem<small>atual</small></th></tr></thead><tbody>`;
   gruposFiltrados().forEach(g => {
-    const its = g.itens.filter(passaBusca); if (!its.length) return;
+    const naQz = new Set(itensDaQz(qz).map(i => i.codigo));
+    const its = g.itens.filter(it => naQz.has(it.codigo) && passaBusca(it)); if (!its.length) return;
     t += `<tr class="grp"><td class="it">${esc(g.nome)}</td><td colspan="${cols.length + 3}"></td></tr>`;
     its.forEach(it => {
       const sus = analisar(it.codigo, qz).sus;
-      t += `<tr><td class="it" title="${esc(it.nome)}">${esc(it.nome)}</td><td class="un">${it.unidade}</td><td class="ant mono" style="padding:0 7px">${fnum(anteriorDe(qz, it.codigo))}</td>`;
+      const vig = it.desde ? ' · incluído em ' + D.br(it.desde) : it.ate ? ' · removido em ' + D.br(it.ate) : '';
+      t += `<tr><td class="it" title="${esc(it.nome + vig)}">${it.desde ? '<span class="tag novo">novo</span> ' : it.ate ? '<span class="tag">removido</span> ' : ''}${esc(it.nome)}</td><td class="un">${it.unidade}</td><td class="ant mono" style="padding:0 7px">${fnum(anteriorDe(qz, it.codigo))}</td>`;
       let prev = anteriorDe(qz, it.codigo);
       cols.forEach(d => {
+        if (!C.vale(it, d)) { t += `<td class="c fora" title="Fora da vigência do item${vig}">—</td>`; return; }
         const r = reg(d, it.codigo);
         if (!r) { t += `<td class="c vazio ${dd.has(d) ? '' : 'semdia'}" data-d="${d}" data-c="${it.codigo}">·</td>`; return; }
         if (r.status === 'nao_contado') { t += `<td class="c nc ${r.conflito ? 'conf' : ''}" data-d="${d}" data-c="${it.codigo}">NC</td>`; return; }
@@ -567,7 +595,7 @@ function vQuinzena() {
   return html + t + leg;
 }
 function editarCelula(d, cod) {
-  const it = MAPA[cod], r = reg(d, cod);
+  const it = T.MAPA[cod], r = reg(d, cod);
   const corpo = r ? `
     <div class="row"><span class="tag u">${it.unidade}</span><span class="tag">contado no aparelho <b class="mono">${r.status === 'nao_contado' ? 'NC' : fnum(r.contado)}</b></span><span class="tag mono">${esc(r.arquivo_origem)}</span></div>
     ${r.conflito ? `<div class="banner" style="margin-top:10px"><b>Divergência</b><span>${esc(r.conflito)}</span></div>` : ''}
@@ -585,9 +613,9 @@ function editarCelula(d, cod) {
     if (inp.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
     if (r) {
       if (v === null && r.status === 'nao_contado') { r.nota = nota; }
-      else { r.declarado = v; if (r.status === 'nao_contado' && v !== null) r.status = 'declarado'; r.nota = nota; r.revisado_em = agora(); }
+      else { r.declarado = v; if (r.status === 'nao_contado' && v !== null) r.status = 'declarado'; r.nota = nota; r.revisado_em = agora(); r.revisado_por = comissaria; }
     } else if (v !== null) {
-      S.bd.set(k(d, cod), { data: d, codigo: cod, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: null, declarado: v, status: 'declarado', media_pob: '', ultimo_rancho: '', arquivo_origem: 'manual', aparelho: '', gerado_em: '', importado_em: agora(), revisado_em: agora(), nota, conflito: '' });
+      S.bd.set(k(d, cod), { data: d, codigo: cod, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: null, declarado: v, status: 'declarado', media_pob: '', ultimo_rancho: '', arquivo_origem: 'manual', aparelho: '', gerado_em: '', importado_em: agora(), revisado_em: agora(), revisado_por: comissaria, nota, conflito: '' });
     }
     fecharDlg(); salvarDepois(); render();
   };
@@ -608,7 +636,9 @@ function blocoExcel(qz) {
     v.push(fnum(atualDe(qz, cod)));
     out.push(v.join('\t'));
   }
-  return { tsv: out.join('\r\n'), linhaIni: min, colFim: qz.q === 1 ? 'T' : 'U' };
+  const novos = itensDaQz(qz).filter(it => it.novo);
+  const extras = novos.map(it => [it.nome, it.unidade, fnum(anteriorDe(qz, it.codigo))].concat(cols.map(d => { const x = reg(d, it.codigo); return !x || x.status === 'nao_contado' ? '' : fnum(x.declarado); }), [fnum(atualDe(qz, it.codigo))]).join('\t')).join('\r\n');
+  return { tsv: out.join('\r\n'), linhaIni: min, colFim: qz.q === 1 ? 'T' : 'U', extras };
 }
 async function copiarExcel() {
   const qz = qzDeChave(S.qz), b = blocoExcel(qz);
@@ -618,12 +648,13 @@ async function copiarExcel() {
     <ol><li>Abra a aba <b class="mono">CURVA A-QUINZENA ${qz.q}</b>.</li><li>Clique na célula <b class="mono">D${b.linhaIni}</b> (Contagem anterior do primeiro item).</li><li>Cole com <b>Ctrl+V</b>. O bloco preenche de <span class="mono">D${b.linhaIni}</span> até <span class="mono">${b.colFim}78</span>: contagem anterior, todos os dias e a contagem atual, pulando as linhas de grupo.</li></ol>
     <p class="muted" style="font-size:12px">Se o Excel avisar sobre substituir dados, confirme. POB e último rancho (C2 e P2) continuam sendo preenchidos à mão.</p>
     <textarea style="width:100%;height:120px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)" readonly>${esc(b.tsv)}</textarea>
+    ${b.extras ? `<p><b>Itens adicionados</b> (não existem na planilha da empresa): inclua as linhas na aba e cole este bloco a partir da coluna B (item, unidade, anterior, dias, atual).</p><textarea style="width:100%;height:70px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)" readonly>${esc(b.extras)}</textarea>` : ''}
     <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
 }
 function baixar(nome, texto, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo || 'text/csv' })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 function csvQuinzena() {
   const qz = qzDeChave(S.qz);
-  const linhas = [...S.bd.values()].filter(r => qz.dias.includes(r.data)).sort((a, b) => a.data.localeCompare(b.data) || C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo])).map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
+  const linhas = [...S.bd.values()].filter(r => qz.dias.includes(r.data)).sort((a, b) => a.data.localeCompare(b.data) || T.ITENS.indexOf(T.MAPA[a.codigo]) - T.ITENS.indexOf(T.MAPA[b.codigo])).map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
   baixar('CurvaA_SKV_' + S.qz + '.csv', toCSV(CAMPOS_BD, linhas));
 }
 function editarCab() {
@@ -633,6 +664,86 @@ function editarCab() {
     <div class="fld"><label>Último rancho contabilizado</label><input type="date" id="cRan" value="${esc(c.rancho)}"></div>
     <div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cOk">Salvar</button></div>`);
   $('#cOk').onclick = () => { S.cab.set(S.qz, { pob: pnum($('#cPob').value), rancho: $('#cRan').value, auto: false }); fecharDlg(); salvarDepois(); render(); };
+}
+
+/* ====================== itens: editar / adicionar / remover (com log) ====================== */
+const UNIDADES = ['UN', 'KG', 'CX', 'PCT'];
+function novaAlt(o) {
+  const a = Object.assign({ id: 'ALT-' + Date.now().toString(36).toUpperCase(), grupo: '', nome: '', unidade: '', aviso: '', padrao: '', apos: '', vigencia: '', por: comissaria, em: agora(), motivo: '' }, o);
+  S.alts.push(a); recalcT(); salvarDepois(); montarQuinzenas(); render(); return a;
+}
+function dlgItens() {
+  const grupos = T.GRUPOS;
+  const linha = it => `<tr><td>${it.desde ? '<span class="tag novo">novo</span> ' : ''}${it.ate ? '<span class="tag">removido</span> ' : ''}${esc(it.nome)}${it.aviso ? ` <span class="tag warn">${esc(it.aviso)}</span>` : ''}</td><td class="mono muted">${esc(it.codigo)}</td><td class="mono">${it.unidade}</td><td class="mono muted">${it.desde ? 'desde ' + D.br(it.desde) : ''}${it.ate ? 'até ' + D.br(addDias(it.ate, -1)) : ''}</td>
+    <td style="white-space:nowrap">${it.ate ? '' : `<button class="btn sm" data-ied="${it.codigo}">Editar</button> <button class="btn sm" data-irm="${it.codigo}">Remover</button>`}</td></tr>`;
+  const log = S.alts.slice().reverse().map(a => `<tr><td class="mono" style="font-size:12px">${esc(a.em)}</td><td>${esc(a.por || '—')}</td><td>${{ adicionar: '<span class="tag ok">adicionou</span>', editar: '<span class="tag warn">editou</span>', remover: '<span class="tag crit">removeu</span>' }[a.acao] || esc(a.acao)}</td><td>${esc(a.nome || (T.MAPA[a.codigo] || {}).nome || a.codigo)} <span class="mono muted">${esc(a.codigo)}</span></td><td class="mono">${a.vigencia ? D.br(a.vigencia) : '—'}</td><td style="font-size:12px">${esc(a.motivo)}</td></tr>`).join('');
+  abrirDlg(`<h3><span>Itens da Curva A</span><span class="row"><button class="btn sm" data-act="listaCel">📱 Enviar lista aos celulares</button><button class="btn pri sm" data-act="itemNovo">+ Adicionar item</button></span></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">Item <b>adicionado</b> conta a partir da data de vigência; item <b>removido</b> deixa de contar a partir da vigência. Edições de nome, unidade e aviso valem para todas as datas. Toda alteração fica no log (<span class="mono">${PASTA_BD}/${ARQ_ALT}</span>) com a comissária e a data.</p>
+    <div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px"><table class="t" style="border:none"><thead><tr><th>Item</th><th>Código</th><th>UNI</th><th>Vigência</th><th></th></tr></thead><tbody>
+    ${grupos.map(g => `<tr><td colspan="5" style="background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600">${esc(g.nome)}</td></tr>` + g.itens.map(linha).join('')).join('')}</tbody></table></div>
+    <h3 style="font-size:15px;margin-top:16px">Log de alterações (${S.alts.length})</h3>
+    ${S.alts.length ? `<div style="max-height:24vh;overflow:auto;border:1px solid var(--line);border-radius:10px"><table class="t" style="border:none"><thead><tr><th>Quando</th><th>Comissária</th><th>Ação</th><th>Item</th><th>Vigência</th><th>Motivo</th></tr></thead><tbody>${log}</tbody></table></div>` : '<p class="muted">Nenhuma alteração até agora: lista original da planilha (66 itens).</p>'}
+    <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`, 'wide');
+}
+function formItem(modo, cod) {
+  if (!exigeComissaria()) return;
+  const it = cod ? T.MAPA[cod] : null, g0 = it ? it.grupo : (S.grupo !== 'TODOS' ? S.grupo : T.GRUPOS[0].id);
+  const optsApos = gid => (T.GRUPOS.find(g => g.id === gid) || T.GRUPOS[0]).itens.filter(x => !x.ate).map(x => `<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
+  const titulo = { novo: 'Adicionar item', editar: 'Editar item', remover: 'Remover item' }[modo];
+  let corpo = '';
+  if (modo === 'novo') corpo = `
+    <div class="fld"><label>Paiol / grupo</label><select id="fGr">${T.GRUPOS.map(g => `<option value="${g.id}" ${g.id === g0 ? 'selected' : ''}>${esc(g.nome)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Nome do item (como aparece no celular)</label><input id="fNome" placeholder="ex.: Leite Desnatado 1 L"></div>
+    <div class="row"><div class="fld" style="flex:1"><label>Unidade</label><select id="fUn">${UNIDADES.map(u => `<option>${u}</option>`).join('')}</select></div>
+      <div class="fld" style="flex:1"><label>Valor já preenchido no app (opcional)</label><input id="fPad" placeholder="ex.: 0"></div></div>
+    <div class="fld"><label>Aviso de contagem (opcional)</label><input id="fAv" placeholder="ex.: somar todas as marcas"></div>
+    <div class="fld"><label>Posição na lista: depois de</label><select id="fApos"><option value="">(no fim do grupo)</option>${optsApos(g0)}</select></div>
+    <div class="fld"><label>Vale a partir de (vigência)</label><input type="date" id="fVig" value="${hoje()}"></div>`;
+  if (modo === 'editar') corpo = `
+    <div class="fld"><label>Nome do item</label><input id="fNome" value="${esc(it.nome)}"></div>
+    <div class="row"><div class="fld" style="flex:1"><label>Unidade</label><select id="fUn">${UNIDADES.map(u => `<option ${u === it.unidade ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+      <div class="fld" style="flex:1"><label>Valor já preenchido no app</label><input id="fPad" value="${it.padrao === null ? '' : fnum(it.padrao)}"></div></div>
+    <div class="fld"><label>Aviso de contagem</label><input id="fAv" value="${esc(it.aviso)}"></div>`;
+  if (modo === 'remover') corpo = `<p><b>${esc(it.nome)}</b> deixa de aparecer no celular e de ser contado a partir da data abaixo. As contagens anteriores continuam no BD e na planilha.</p>
+    <div class="fld"><label>Deixa de valer em</label><input type="date" id="fVig" value="${hoje()}"></div>`;
+  abrirDlg(`<h3>${titulo}${it ? ` <span class="mono muted" style="font-size:13px">${esc(it.codigo)}</span>` : ''}</h3>${corpo}
+    <div class="fld"><label>Motivo (vai para o log)</label><input id="fMot" placeholder="ex.: novo item no contrato"></div>
+    <p class="muted" style="font-size:12px">Registrado por <b>${esc(comissaria)}</b>. Depois de salvar, use <b>Enviar lista aos celulares</b> para atualizar os aparelhos.</p>
+    <div class="btns"><button class="btn" data-act="itens">Voltar</button><button class="btn ${modo === 'remover' ? 'warn' : 'pri'}" id="fOk">${modo === 'remover' ? 'Remover' : 'Salvar'}</button></div>`);
+  if ($('#fGr')) $('#fGr').onchange = e => { $('#fApos').innerHTML = '<option value="">(no fim do grupo)</option>' + optsApos(e.target.value); };
+  $('#fOk').onclick = () => {
+    const mot = $('#fMot').value.trim();
+    if (modo === 'novo') {
+      const nome = $('#fNome').value.trim(); if (!nome) return toast('Informe o nome do item');
+      const gr = $('#fGr').value, pad = $('#fPad').value.trim();
+      if (pad && pnum(pad) === null) return toast('Valor preenchido inválido');
+      novaAlt({ acao: 'adicionar', codigo: C.proximoCodigo(S.alts, gr), grupo: gr, nome, unidade: $('#fUn').value, aviso: $('#fAv').value.trim(), padrao: pad, apos: $('#fApos').value, vigencia: $('#fVig').value || hoje(), motivo: mot });
+    } else if (modo === 'editar') {
+      const pad = $('#fPad').value.trim(); if (pad && pnum(pad) === null) return toast('Valor preenchido inválido');
+      novaAlt({ acao: 'editar', codigo: it.codigo, nome: $('#fNome').value.trim() || it.nome, unidade: $('#fUn').value, aviso: $('#fAv').value.trim(), padrao: pad, motivo: mot });
+    } else {
+      novaAlt({ acao: 'remover', codigo: it.codigo, vigencia: $('#fVig').value || hoje(), motivo: mot });
+    }
+    toast('Alteração registrada no log. Envie a lista aos celulares.', 4000); dlgItens();
+  };
+}
+/* Lista para os celulares: link com as alterações (o app guarda e aplica a vigência) */
+function linkLista() {
+  const K = ['acao', 'codigo', 'grupo', 'nome', 'unidade', 'aviso', 'padrao', 'apos', 'vigencia', 'em'];
+  const json = JSON.stringify({ t: agora(), a: S.alts.map(a => K.map(k => a[k] ?? '')) });
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return URL_SITE + '#lista=' + b64;
+}
+function dlgListaCel() {
+  const url = linkLista();
+  let svg = ''; try { const q = qrcode(0, 'L'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { svg = '<p class="muted">Link longo demais para QR Code: envie o link pelo WhatsApp.</p>'; }
+  abrirDlg(`<h3>Enviar lista de itens aos celulares</h3>
+    <div class="row" style="align-items:flex-start;gap:18px"><div style="width:240px;flex:none;background:#fff;padding:6px;border-radius:8px">${svg}</div>
+    <div><ol style="margin-top:0;padding-left:18px"><li><b>Mande o link</b> abaixo no grupo de WhatsApp dos paioleiros (botão Copiar).</li><li>No celular: <b>copiar o link</b> → abrir o app Curva A → ⚙ → <b>Atualizar lista de itens</b>.</li><li>No Android, também funciona ler o QR Code ao lado com a câmera.</li></ol>
+    <p class="muted" style="font-size:12px">O link leva a lista completa de alterações (${S.alts.length}). Celulares que não atualizarem continuam enviando a lista antiga; os itens novos aparecem como “·” na grade.</p></div></div>
+    <textarea readonly style="width:100%;height:70px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)">${esc(url)}</textarea>
+    <div class="btns"><button class="btn" data-act="itens">Voltar</button><button class="btn pri" id="bCopLink">Copiar link</button></div>`);
+  $('#bCopLink').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch (e) { toast('Selecione o texto e copie com Ctrl+C'); } };
 }
 
 /* ====================== visão: indicadores ====================== */
@@ -648,7 +759,7 @@ function spark(serie, w, h) {
 let filtroInd = 'todos';
 function vIndicadores() {
   const qz = qzDeChave(S.qz);
-  const an = C.ITENS.map(it => ({ it, a: analisar(it.codigo, qz) }));
+  const an = itensDaQz(qz).map(it => ({ it, a: analisar(it.codigo, qz) }));
   const cnt = { crit: 0, warn: 0, ok: 0, sem: 0 }; an.forEach(x => cnt[x.a.nivel]++);
   const acima = an.filter(x => x.a.acima !== null && x.a.acima > 1.2).length;
   let html = bannerPasta() + kpisQuinzena(qz);
@@ -657,7 +768,7 @@ function vIndicadores() {
   html += `<div class="tools"><h2>Indicadores · ${nomeQz(qz)}</h2><span class="tag ${acima ? 'warn' : ''}">${acima} item(ns) consumindo &gt; 120% do ideal</span><span class="sp"></span>
     <select id="fInd" class="btn"><option value="todos">Todos os níveis</option>${seg.map(s => `<option value="${s[0]}" ${filtroInd === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}<option value="acima" ${filtroInd === 'acima' ? 'selected' : ''}>Acima do ideal</option></select>
     <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}"></div>`;
-  html += `<div class="hdrrow"><span>Item</span><span>Consumo período</span><span>Consumo/dia real × ideal</span><span>Autonomia real</span><span class="opt">Autonomia ideal</span><span class="opt">Ruptura prevista</span><span>Estoque</span></div><div class="cards">`;
+  html += `<div class="hdrrow"><span>Item</span><span>Consumo período${infoC('Soma das quedas de estoque entre contagens seguidas, desde a última contagem da quinzena anterior. Subidas (entradas) e valores suspeitos não entram.')}</span><span>Consumo/dia real × ideal${infoC('Real = consumo do período ÷ dias entre a primeira e a última contagem. Ideal = Consumo Ideal Semanal (aba Parâmetros) ÷ 7.')}</span><span>Autonomia real${infoC('Quantos dias o estoque atual dura no ritmo de consumo real.')}</span><span class="opt">Autonomia ideal${infoC('Quantos dias o estoque atual dura se o consumo seguir o ideal definido pela empresa.')}</span><span class="opt">Ruptura prevista${infoC('Data da última contagem + autonomia real: quando o item deve acabar se nada chegar.')}</span><span>Estoque</span></div><div class="cards">`;
   const ord = { crit: 0, warn: 1, ok: 2, sem: 3 };
   const lista = an.filter(x => gruposFiltrados().some(g => g.id === x.it.grupo) && passaBusca(x.it))
     .filter(x => filtroInd === 'todos' || (filtroInd === 'acima' ? x.a.acima !== null && x.a.acima > 1.2 : x.a.nivel === filtroInd))
@@ -679,32 +790,45 @@ function vIndicadores() {
   return html;
 }
 function detalheItem(cod) {
-  const it = MAPA[cod];
+  const it = T.MAPA[cod];
   // série completa do BD
   const serie = [...S.bd.values()].filter(r => r.codigo === cod && r.status !== 'nao_contado' && r.declarado !== null).sort((a, b) => a.data.localeCompare(b.data)).map(r => ({ d: r.data, v: r.declarado }));
   const ult = serie.slice(-60);
   // consumo por mês
   const meses = {}; for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; const m = serie[i].d.slice(0, 7); meses[m] = meses[m] || { c: 0, e: 0 }; if (dv < 0) meses[m].c -= dv; else meses[m].e += dv; }
   const p = S.param.get(cod) || {};
-  abrirDlg(`<h3><span>${esc(it.nome)}</span><span class="tag u">${it.unidade}</span></h3>
-    <div class="panel" style="box-shadow:none"><h3 style="font-size:14px">Estoque declarado · últimos ${ult.length} registros</h3><div class="chart" id="chart">${grafico(ult, 760, 220)}<div class="tip" id="tip"></div></div>
+  const h = consumoHistorico(cod);
+  abrirDlg(`<h3><span style="font-size:22px">${esc(it.nome)}</span><span class="tag u">${it.unidade}</span></h3>
+    <div class="panel" style="box-shadow:none"><h3 style="font-size:16px">Estoque declarado · últimos ${ult.length} registros</h3><div class="chart" id="chart">${grafico(ult, 1400, 440)}<div class="tip" id="tip"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>estoque</span><span><span style="color:var(--inc)">▲</span> entrada inferida</span></div></div>
     <table class="t"><thead><tr><th>Mês</th><th class="r">Consumo</th><th class="r">Entradas inferidas</th><th class="r">Ideal no mês (aprox.)</th></tr></thead><tbody>
     ${Object.entries(meses).sort().reverse().map(([m, v]) => `<tr><td class="mono">${m}</td><td class="r mono">${fnum(v.c, 1)}</td><td class="r mono">${fnum(v.e, 1)}</td><td class="r mono">${p.ideal ? fnum(p.ideal / 7 * 30, 0) : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sem histórico suficiente.</td></tr>'}
-    </tbody></table><div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
+    </tbody></table>
+    <div class="panel" style="box-shadow:none;margin-top:12px"><h3 style="font-size:15px">Como o consumo ideal é definido ${info('O ideal não é calculado pelo sistema: é um parâmetro da empresa. Ele pode ser revisto comparando com o consumo real médio abaixo.')}</h3>
+    <p style="margin:4px 0">O <b>Consumo Ideal Semanal</b> deste item é <b class="mono">${p.ideal === null || p.ideal === undefined ? '— (não definido)' : fnum(p.ideal) + ' ' + it.unidade}</b>, valor que vem da coluna “Consumo Ideal Semanal” da planilha da empresa. Ideal diário = semanal ÷ 7${p.ideal ? ' = <b class="mono">' + fnum(p.ideal / 7, 2) + '</b>' : ''}; ideal no mês ≈ diário × 30. Ele não depende do POB nem do histórico.</p>
+    <p style="margin:4px 0">Onde editar: aba <b>Parâmetros</b> (fica registrado quem alterou e quando). Para comparação, o <b>consumo real médio</b> de todo o histórico é <b class="mono">${h.semanal === null ? '— (histórico insuficiente)' : fnum(h.semanal, 1) + ' ' + it.unidade + '/semana'}</b>${h.dias ? ' (' + h.dias + ' dias de dados)' : ''}.</p>${p.alterado_em ? `<p class="muted" style="margin:4px 0;font-size:12px">Última alteração: ${esc(p.alterado_em)}${p.alterado_por ? ' por ' + esc(p.alterado_por) : ''}.</p>` : ''}</div>
+    <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`, 'wide');
   ligarTooltip(ult, it.unidade);
+}
+function consumoHistorico(cod) {
+  const bruta = [...S.bd.values()].filter(r => r.codigo === cod && r.status !== 'nao_contado' && r.declarado !== null).sort((a, b) => a.data.localeCompare(b.data)).map(r => ({ d: r.data, v: r.declarado }));
+  const sus = suspeitos(bruta), serie = bruta.filter(p => !sus.has(p.d));
+  let c = 0; for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; if (dv < 0) c -= dv; }
+  const dias = serie.length > 1 ? difDias(serie[0].d, serie[serie.length - 1].d) : 0;
+  return { dias, semanal: dias >= 3 ? c / dias * 7 : null };
 }
 function grafico(serie, w, h) {
   if (serie.length < 2) return '<div class="empty">Histórico insuficiente para o gráfico.</div>';
-  const P = { l: 44, r: 10, t: 10, b: 24 }, iw = w - P.l - P.r, ih = h - P.t - P.b;
+  const P = { l: 56, r: 14, t: 14, b: 32 }, iw = w - P.l - P.r, ih = h - P.t - P.b, fs = w > 1000 ? 15 : 10;
   const vs = serie.map(p => p.v), mx = Math.max(...vs) * 1.08 || 1, d0 = serie[0].d, dn = difDias(d0, serie[serie.length - 1].d) || 1;
   const x = d => P.l + difDias(d0, d) / dn * iw, y = v => P.t + ih - v / mx * ih;
   let g = `<svg viewBox="0 0 ${w} ${h}" id="svgc">`;
-  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); g += `<line x1="${P.l}" x2="${w - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line2)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${fnum(v, 0)}</text>`; }
-  const passo = Math.max(1, Math.ceil(serie.length / 8));
-  serie.forEach((p, i) => { if (i % passo === 0) g += `<text x="${x(p.d)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${D.br(p.d, true).slice(0, 5)}</text>`; });
-  g += `<polyline points="${serie.map(p => x(p.d) + ',' + y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
-  serie.forEach((p, i) => { if (i && p.v > serie[i - 1].v) g += `<text x="${x(p.d)}" y="${y(p.v) - 7}" text-anchor="middle" font-size="10" fill="var(--inc)">▲</text>`; });
+  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); g += `<line x1="${P.l}" x2="${w - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line2)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end" font-size="${fs}" fill="var(--muted)" font-family="PlexM,monospace">${fnum(v, 0)}</text>`; }
+  const passo = Math.max(1, Math.ceil(serie.length / (w > 1000 ? 14 : 8)));
+  serie.forEach((p, i) => { if (i % passo === 0) g += `<text x="${x(p.d)}" y="${h - 6}" text-anchor="middle" font-size="${fs}" fill="var(--muted)" font-family="PlexM,monospace">${D.br(p.d, true).slice(0, 5)}</text>`; });
+  g += `<polyline points="${serie.map(p => x(p.d) + ',' + y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="${w > 1000 ? 3 : 2}" stroke-linejoin="round"/>`;
+  serie.forEach((p, i) => { if (i && p.v > serie[i - 1].v) g += `<text x="${x(p.d)}" y="${y(p.v) - 9}" text-anchor="middle" font-size="${fs}" fill="var(--inc)">▲</text>`; });
+  if (w > 1000) serie.forEach(p => { g += `<circle cx="${x(p.d)}" cy="${y(p.v)}" r="3.5" fill="var(--accent)"/>`; });
   g += `<line id="xh" y1="${P.t}" y2="${P.t + ih}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="xc" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" opacity="0"/>`;
   g += `<rect x="${P.l}" y="${P.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
   grafico._esc = { x, y, w };
@@ -728,13 +852,13 @@ function ligarTooltip(serie, un) {
 
 /* ====================== visão: parâmetros ====================== */
 function vParametros() {
-  let html = bannerPasta() + `<div class="tools"><h2>Parâmetros · Consumo Ideal Semanal</h2><span class="muted">Definidos pela empresa · a comissaria pode alterar. Gravados em <span class="mono">${PASTA_BD}/${ARQ_PAR}</span>.</span></div>`;
-  html += `<table class="t"><thead><tr><th>Item</th><th>UNI</th><th class="r">Ideal semanal</th><th class="r">Ideal diário</th><th>Origem</th><th>Alterado em</th></tr></thead><tbody>`;
+  let html = bannerPasta() + `<div class="tools"><h2>Parâmetros · Consumo Ideal Semanal</h2><span class="muted">Definidos pela empresa · a comissaria pode alterar. “Real médio semanal” é calculado do histórico, para comparação. Gravados em <span class="mono">${PASTA_BD}/${ARQ_PAR}</span>.</span></div>`;
+ html += `<table class="t"><thead><tr><th>Item</th><th>UNI</th><th class="r">Ideal semanal${infoC('O que preencher: a quantidade que a empresa espera consumir por SEMANA, na unidade do item (UN, KG, CX ou PCT). Use vírgula para decimais (ex.: 12,5). Valor inicial = coluna “Consumo Ideal Semanal” da planilha da empresa. Altere só com orientação da empresa; deixe vazio se o item não tiver meta.')}</th><th class="r">Ideal diário</th><th class="r">Real médio semanal</th><th>Alterado em</th></tr></thead><tbody>`;
   gruposFiltrados().forEach(g => {
     html += `<tr><td colspan="6" style="background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600">${esc(g.nome)}</td></tr>`;
     g.itens.filter(passaBusca).forEach(it => {
       const p = S.param.get(it.codigo) || {};
-      html += `<tr><td>${esc(it.nome)}</td><td class="mono muted">${it.unidade}</td><td class="r"><input data-par="${it.codigo}" value="${fnum(p.ideal)}" placeholder="—"></td><td class="r mono">${p.ideal ? fnum(p.ideal / 7, 2) : '—'}</td><td>${p.origem === 'comissaria' ? '<span class="tag warn">comissaria</span>' : '<span class="tag">empresa</span>'}</td><td class="mono muted">${esc(p.alterado_em)}</td></tr>`;
+      html += `<tr><td>${esc(it.nome)}</td><td class="mono muted">${it.unidade}</td><td class="r"><input data-par="${it.codigo}" value="${fnum(p.ideal)}" placeholder="—"></td><td class="r mono">${p.ideal ? fnum(p.ideal / 7, 2) : '—'}</td><td class="r mono muted">${(h => h.semanal === null ? '—' : fnum(h.semanal, 1))(consumoHistorico(it.codigo))}</td><td class="mono muted">${p.alterado_em ? esc(p.alterado_em) + (p.alterado_por ? ' · ' + esc(p.alterado_por) : '') : '—'}</td></tr>`;
     });
   });
   return html + '</tbody></table>';
@@ -801,7 +925,7 @@ function render() {
   const b = $('#busca'); if (b) b.oninput = e => { S.busca = e.target.value; const p = e.target.selectionStart; render(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(p, p); };
   const fi = $('#fInd'); if (fi) fi.onchange = e => { filtroInd = e.target.value; render(); };
 }
-function abrirDlg(html) { $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
+function abrirDlg(html, cls) { $('#dlg').className = cls || ''; $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
 function fecharDlg() { $('#dlg').close(); }
 function dlgSemFS() {
   abrirDlg(`<h3>Importar arquivos</h3><p>Selecione os CSVs de contagem (pode selecionar vários) e, se existir, o arquivo <span class="mono">${ARQ_BD}</span> atual.</p><input type="file" id="fArq" multiple accept=".csv"><div class="btns"><button class="btn" data-close>Fechar</button></div>`);
@@ -816,7 +940,7 @@ function dlgSemFS() {
 function ajuda() {
   abrirDlg(`<h3>Como funciona</h3>
   <ol><li>Quem conta envia o CSV do dia pelo WhatsApp corporativo.</li><li>A comissaria salva o arquivo na <b>pasta da Curva A</b> (a mesma sempre).</li><li>Esta página lembra a pasta e importa os arquivos novos sozinha: ao abrir, a cada ${AUTO_MIN} minutos e ao clicar em <b>Atualizar</b>.</li><li>Tudo vai para o banco de dados <span class="mono">${PASTA_BD}/${ARQ_BD}</span>, com cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>.</li><li>Na grade da quinzena, clique em um valor para declarar o valor correto (o contado original fica guardado).</li><li><b>Copiar para o Excel</b> leva a quinzena inteira para a planilha da empresa com um Ctrl+V.</li></ol>
-  <p class="muted" style="font-size:12px">Ao reabrir a página, o navegador pode pedir para permitir o acesso à pasta. Escolha “Permitir em todas as visitas”. Versão ${VER} · lista v${C.VERSAO_LISTA}.</p>
+  <p class="muted" style="font-size:12px">Ao reabrir a página, o navegador pode pedir para permitir o acesso à pasta. Escolha “Permitir em todas as visitas”. Versão ${VER} · lista v${C.VERSAO_LISTA}.${S.alts.length} · Desenvolvido por Felipe Vitório.</p>
   <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
 }
 
@@ -831,8 +955,10 @@ document.addEventListener('click', e => {
   const card = t.closest('.card[data-item]'); if (card) return detalheItem(card.dataset.item);
   const fi = t.closest('[data-fi]'); if (fi) { filtroInd = filtroInd === fi.dataset.fi ? 'todos' : fi.dataset.fi; render(); return; }
   const rs = t.closest('[data-res]'); if (rs) { const r = S.bd.get(rs.dataset.res); if (r) r.conflito = ''; salvarDepois(); render(); return; }
+  const ie = t.closest('[data-ied]'); if (ie) return formItem('editar', ie.dataset.ied);
+  const ir = t.closest('[data-irm]'); if (ir) return formItem('remover', ir.dataset.irm);
   const a = t.closest('[data-act]'); if (!a) return;
-  ({ pasta: definirPasta, reconectar, copiar: copiarExcel, csvQz: csvQuinzena, cab: editarCab, impArq: dlgSemFS,
+  ({ pasta: definirPasta, reconectar, copiar: copiarExcel, itens: dlgItens, itemNovo: () => formItem('novo'), listaCel: dlgListaCel, csvQz: csvQuinzena, cab: editarCab, impArq: dlgSemFS,
      baixarBD: () => baixar(ARQ_BD, bdParaTexto()),
      resTodos: () => { abrirDlg(`<h3>Marcar todas como resolvidas?</h3><p>As divergências deixam de aparecer. Os valores declarados não mudam.</p><div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okRes">Confirmar</button></div>`); $('#okRes').onclick = () => { S.bd.forEach(r => r.conflito = ''); fecharDlg(); salvarDepois(); render(); }; },
   }[a.dataset.act] || (() => {}))();
@@ -840,9 +966,13 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const p = e.target.closest('[data-par]'); if (!p) return;
   const v = pnum(p.value); if (p.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
-  S.param.set(p.dataset.par, { ideal: v, origem: 'comissaria', alterado_em: agora() }); salvarDepois(); render();
+  S.param.set(p.dataset.par, { ideal: v, origem: 'comissaria', alterado_em: agora(), alterado_por: comissaria }); salvarDepois(); render();
 });
 $('#selQz').onchange = e => { S.qz = e.target.value; render(); };
+function renderCom() { const s2 = $('#selCom'); s2.value = comissaria; s2.closest('.chip').classList.toggle('vazio', !comissaria); }
+$('#selCom').onchange = e => { comissaria = e.target.value; try { localStorage.setItem('curvaA.g.comissaria', comissaria); } catch (x) {} renderCom(); toast(comissaria ? 'Comissária a bordo: ' + comissaria : 'Comissária não selecionada'); };
+renderCom();
+function exigeComissaria() { if (comissaria) return true; toast('Selecione no topo qual comissária está a bordo.', 4000); $('#selCom').focus(); return false; }
 $('#bAtualizar').onclick = () => atualizar(true);
 $('#bPasta').onclick = () => temFS ? definirPasta() : dlgSemFS();
 $('#chPasta').onclick = () => { if (S.pasta && S.perm !== 'granted') reconectar(); };
@@ -857,7 +987,7 @@ window.addEventListener('beforeunload', e => { if (S.sujo) { e.preventDefault();
 /* ====================== início ====================== */
 (async () => {
   const cache = await idb.get('cache');
-  if (cache) { bdDeTexto(cache.bd || ''); parDeTexto(cache.par); cabDeTexto(cache.cab); } else parDeTexto(null);
+  if (cache) { altDeTexto(cache.alt); bdDeTexto(cache.bd || ''); parDeTexto(cache.par); cabDeTexto(cache.cab); } else parDeTexto(null);
   await restaurarPasta();
   montarQuinzenas(); render();
   if (S.pasta && S.perm === 'granted') await atualizar(false);

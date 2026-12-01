@@ -33,7 +33,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .cond{font-family:PlexC,Plex,sans-serif}
 .muted{color:var(--muted)}
 /* topo */
-header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
 header h1{margin:0;font-family:PlexC,sans-serif;font-weight:600;font-size:20px;white-space:nowrap}
 header h1 small{font-family:Plex,sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
 .sp{flex:1}
@@ -63,6 +63,19 @@ main{padding:16px 20px 40px;min-width:0}
 /* resumo */
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.ii{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.2px solid var(--muted);font:600 10px/1 Plex,sans-serif;font-style:normal;color:var(--muted);cursor:help;position:relative;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0;flex:none}
+.ii:hover,.ii:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.ii:hover::after,.ii:focus::after{content:attr(data-tip);position:absolute;top:22px;left:50%;transform:translateX(-50%);width:280px;background:var(--text);color:var(--bg);padding:9px 11px;border-radius:8px;font:400 12px/1.45 Plex,sans-serif;z-index:60;white-space:pre-line;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.ii.dir:hover::after,.ii.dir:focus::after{left:auto;right:-6px;transform:none}
+.kpi{position:relative}.kpi>.ii{position:absolute;top:9px;right:9px;margin:0}
+.helpc{position:relative;display:flex;flex-direction:column;align-items:center}
+.credit{position:absolute;top:37px;right:0;white-space:nowrap;font-size:9.5px;color:var(--muted);opacity:.8}
+.chip.com{gap:8px;padding:3px 6px 3px 10px}.chip.com select{border:none;background:transparent;font-weight:600;color:var(--accent);padding:2px}
+.chip.com.vazio{border-color:var(--warn);background:var(--warn-soft)}.chip.com.vazio select{color:var(--warn)}
+dialog.wide{width:min(1500px,96vw);max-width:96vw}
+td.c.fora{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line2) 4px 5px);color:var(--muted);text-align:center;cursor:default}
+td.c.fora:hover{outline:none}
+.tag.novo{background:color-mix(in srgb,var(--inc) 15%,transparent);color:var(--inc)}
 .kpi b{display:block;font-family:PlexC,sans-serif;font-size:24px;font-weight:600;line-height:1.1}
 .kpi span{font-size:12px;color:var(--muted)}
 .kpi.warn b{color:var(--warn)}.kpi.crit b{color:var(--crit)}
@@ -73,7 +86,7 @@ main{padding:16px 20px 40px;min-width:0}
 .stack button.off{opacity:.35}
 /* barra de ferramentas */
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.tools input[type=search]{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);min-width:220px}
+.tools input[type=search]{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:180px}
 .tools h2{margin:0 8px 0 0;font-family:PlexC,sans-serif;font-size:18px}
 .banner{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text);margin-bottom:12px}
 .banner.info{border-color:var(--accent);background:var(--accent-soft)}
@@ -139,7 +152,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 /* gráfico */
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:420px}
@@ -163,12 +176,13 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <header>
   <h1>Curva A · Gestão<small>Skandi Vitória · comissaria</small></h1>
   <span class="sp"></span>
+  <label class="chip com" title="Comissária a bordo: registrada em cada ajuste, parâmetro e alteração de item"><span>Comissária a bordo</span><select id="selCom"><option value="">— selecione —</option><option>Dyana</option><option>Roberta</option></select></label>
   <span class="chip" id="chPasta" title=""><i></i><span>Pasta não definida</span></span>
   <span class="chip" id="chAtual"><span class="mono">—</span></span>
   <button class="btn" id="bPasta">Definir pasta</button>
   <button class="btn pri" id="bAtualizar">⟳ Atualizar</button>
   <button class="btn ib" id="bTema" title="Tema claro/escuro">◐</button>
-  <button class="btn ib" id="bAjuda" title="Ajuda">?</button>
+  <div class="helpc"><button class="btn ib" id="bAjuda" title="Ajuda">?</button><span class="credit">Desenvolvido por Felipe Vitório</span></div>
   <a class="btn" id="bBaixar" href="index.html" download="CurvaA_Gestao.html" title="Baixar esta página para usar offline no computador">⬇ Baixar</a>
 </header>
 <div class="wrap">
@@ -300,7 +314,50 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
     });
   });
 
-  g.CURVA_A = { VERSAO_LISTA, GRUPOS, ITENS, NAVIO: 'SKANDI VITÓRIA', EMPRESA: 'uniflex' };
+  /* ---------- Alterações da lista (feitas na Gestão) ----------
+   * alt = { id, acao: 'adicionar'|'editar'|'remover', codigo, grupo?, nome?, unidade?, aviso?, padrao?, apos?,
+   *         vigencia: 'AAAA-MM-DD', por, em, motivo }
+   * Regras: item ADICIONADO vale a partir da vigência; item REMOVIDO deixa de valer na vigência;
+   * EDIÇÃO (nome/unidade/aviso/valor padrão) vale para todas as datas e não muda as regras de contagem. */
+  function todas(alts) {
+    const grupos = GRUPOS.map(gr => ({ id: gr.id, nome: gr.nome, pagina: gr.pagina, itens: gr.itens.map(it => Object.assign({}, it, { desde: null, ate: null, novo: false })) }));
+    const acha = cod => { for (const gr of grupos) { const i = gr.itens.findIndex(x => x.codigo === cod); if (i >= 0) return [gr, i]; } return [null, -1]; };
+    (alts || []).slice().sort((a, b) => (a.em || '').localeCompare(b.em || '')).forEach(a => {
+      if (a.acao === 'adicionar') {
+        const gr = grupos.find(x => x.id === a.grupo) || grupos[grupos.length - 1];
+        if (acha(a.codigo)[0]) return;
+        const it = { codigo: a.codigo, nome: a.nome, unidade: a.unidade || 'UN', aviso: a.aviso || '', grupo: gr.id, grupoNome: gr.nome,
+          padrao: a.padrao === '' || a.padrao === undefined || a.padrao === null ? null : Number(String(a.padrao).replace(',', '.')), desde: a.vigencia, ate: null, novo: true };
+        const ia = a.apos ? gr.itens.findIndex(x => x.codigo === a.apos) : -1;
+        if (ia >= 0) gr.itens.splice(ia + 1, 0, it); else gr.itens.push(it);
+      } else {
+        const [gr, i] = acha(a.codigo); if (!gr) return;
+        const it = gr.itens[i];
+        if (a.acao === 'remover') it.ate = a.vigencia;
+        if (a.acao === 'editar') {
+          if (a.nome) it.nome = a.nome; if (a.unidade) it.unidade = a.unidade;
+          if (a.aviso !== undefined) it.aviso = a.aviso;
+          if (a.padrao !== undefined) it.padrao = a.padrao === '' || a.padrao === null ? null : Number(String(a.padrao).replace(',', '.'));
+        }
+      }
+    });
+    const itens = []; grupos.forEach(gr => gr.itens.forEach(it => itens.push(it)));
+    return { GRUPOS: grupos, ITENS: itens, MAPA: Object.fromEntries(itens.map(i => [i.codigo, i])) };
+  }
+  function vale(it, d) { return (!it.desde || d >= it.desde) && (!it.ate || d < it.ate); }
+  function efetiva(alts, d) {
+    const t = todas(alts);
+    const grupos = t.GRUPOS.map(gr => Object.assign({}, gr, { itens: gr.itens.filter(it => vale(it, d)) }));
+    const itens = []; grupos.forEach(gr => gr.itens.forEach(it => itens.push(it)));
+    return { GRUPOS: grupos, ITENS: itens, MAPA: Object.fromEntries(itens.map(i => [i.codigo, i])) };
+  }
+  function proximoCodigo(alts, grupo) {
+    const t = todas(alts); let n = 0;
+    t.ITENS.forEach(it => { const m = it.codigo.match(/^([A-Z]+)-(\d+)$/); if (m && m[1] === grupo) n = Math.max(n, +m[2]); });
+    return grupo + '-' + String(n + 1).padStart(2, '0');
+  }
+
+  g.CURVA_A = { VERSAO_LISTA, GRUPOS, ITENS, NAVIO: 'SKANDI VITÓRIA', EMPRESA: 'uniflex', todas, efetiva, vale, proximoCodigo };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Curva A – utilitários de data e quinzena (App de Contagem e Gestão) */
@@ -333,19 +390,2321 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   g.CURVA_A_LINHAS_EXCEL = {"AGU-01": 7, "AGU-02": 8, "AGU-03": 9, "AGU-04": 10, "AGU-05": 11, "AGU-07": 12, "AGU-08": 13, "AGU-06": 14, "SEC-01": 16, "SEC-02": 17, "SEC-03": 18, "SEC-04": 19, "SEC-05": 20, "SEC-06": 21, "SEC-07": 22, "SEC-08": 23, "SEC-09": 24, "SEC-10": 25, "SEC-11": 26, "SEC-12": 27, "SEC-13": 28, "SEC-14": 29, "SEC-15": 30, "SEC-16": 31, "SEC-17": 32, "SEC-18": 33, "SEC-19": 34, "SEC-20": 35, "SEC-21": 36, "SEC-22": 37, "SEC-23": 38, "SEC-24": 39, "SEC-25": 40, "SEC-26": 41, "HOR-01": 43, "HOR-02": 44, "HOR-03": 45, "HOR-04": 46, "HOR-05": 47, "HOR-06": 48, "HOR-07": 49, "HOR-08": 50, "HOR-09": 51, "HOR-10": 52, "PRO-01": 54, "PRO-02": 55, "PRO-03": 56, "PRO-04": 57, "PRO-05": 58, "PRO-06": 59, "PRO-07": 60, "CON-01": 62, "CON-02": 63, "FRI-01": 65, "FRI-02": 66, "FRI-03": 67, "FRI-04": 68, "LIM-01": 70, "LIM-02": 71, "LIM-03": 72, "LIM-04": 73, "LIM-05": 74, "LIM-06": 75, "LIM-07": 76, "LIM-08": 77, "LIM-09": 78};
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
 <script>
 (() => {
 'use strict';
-const VER = '1.0.2';
+const VER = '1.1.0';
+let comissaria = ''; try { comissaria = localStorage.getItem('curvaA.g.comissaria') || ''; } catch (e) {}
+const COMISSARIAS = ['Dyana', 'Roberta'];
 const URL_SITE = 'https://f-almeida90.github.io/curva-a-skv/';
 let versaoNova = null;
 const C = window.CURVA_A, D = window.CurvaDatas;
-const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
+let T = C.todas([]); // todos os itens já existentes (com vigência desde/até)
+function recalcT() { T = C.todas(S.alts); }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ====================== utilidades ====================== */
-const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv';
+const ARQ_BD = 'CurvaA_SKV_BD.csv', ARQ_PAR = 'CurvaA_SKV_Parametros.csv', ARQ_CAB = 'CurvaA_SKV_Cabecalhos.csv', ARQ_CTN = 'CurvaA_SKV_Containers.csv', ARQ_ALT = 'CurvaA_SKV_Itens_Alteracoes.csv';
+const CAMPOS_ALT = ['id', 'acao', 'codigo', 'grupo', 'nome', 'unidade', 'aviso', 'padrao', 'apos', 'vigencia', 'por', 'em', 'motivo'];
 const PASTA_BD = '_BD', RE_CONT = /^CurvaA_SKV_Contagem_(\d{4}-\d{2}-\d{2})(_a_\d{4}-\d{2}-\d{2})?(_r\d+)?(_[a-z0-9]+)?\.csv$/i; // aceita também lotes (ex.: _a_2026-11-29_escaneado)
 const AUTO_MIN = 2;            // atualização automática (minutos)
 const LIM_CRIT = 3, LIM_ATEN = 7; // autonomia (dias)
@@ -392,9 +2751,9 @@ const S = {
   param: new Map(),       // codigo -> {ideal, origem, alterado_em}
   cab: new Map(),         // 'AAAA-MM-Qn' -> {pob, rancho}
   pasta: null, perm: 'none', ultimaAtual: null,
-  view: 'quinzena', grupo: 'TODOS', busca: '', qz: null, ocultos: new Set(), sujo: false,
+  view: 'quinzena', grupo: 'TODOS', busca: '', qz: null, ocultos: new Set(), sujo: false, alts: [],
 };
-const CAMPOS_BD = ['data', 'codigo', 'grupo', 'item', 'unidade', 'contado', 'declarado', 'status', 'media_pob', 'ultimo_rancho', 'arquivo_origem', 'aparelho', 'gerado_em', 'importado_em', 'revisado_em', 'nota', 'conflito'];
+const CAMPOS_BD = ['data', 'codigo', 'grupo', 'item', 'unidade', 'contado', 'declarado', 'status', 'media_pob', 'ultimo_rancho', 'arquivo_origem', 'aparelho', 'gerado_em', 'importado_em', 'revisado_em', 'revisado_por', 'nota', 'conflito'];
 const k = (d, c) => d + '|' + c;
 
 /* ====================== pasta (File System Access API) ====================== */
@@ -453,25 +2812,27 @@ function bdDeTexto(txt) {
   });
 }
 function bdParaTexto() {
-  const linhas = [...S.bd.values()].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo]))
+  const linhas = [...S.bd.values()].sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : T.ITENS.indexOf(T.MAPA[a.codigo]) - T.ITENS.indexOf(T.MAPA[b.codigo]))
     .map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
   return toCSV(CAMPOS_BD, linhas);
 }
 function parDeTexto(txt) {
   S.param.clear();
-  if (txt) parseCSV(txt).forEach(r => S.param.set(r.codigo, { ideal: pnum(r.consumo_ideal_semanal), origem: r.origem || 'empresa', alterado_em: r.alterado_em || '' }));
-  C.ITENS.forEach(it => { if (!S.param.has(it.codigo)) { const v = (window.CURVA_A_PARAM_INICIAL || {})[it.codigo]; S.param.set(it.codigo, { ideal: v === undefined ? null : v, origem: 'empresa', alterado_em: '' }); } });
+  if (txt) parseCSV(txt).forEach(r => S.param.set(r.codigo, { ideal: pnum(r.consumo_ideal_semanal), origem: r.origem || 'empresa', alterado_em: r.alterado_em || '', alterado_por: r.alterado_por || '' }));
+  T.ITENS.forEach(it => { if (!S.param.has(it.codigo)) { const v = (window.CURVA_A_PARAM_INICIAL || {})[it.codigo]; S.param.set(it.codigo, { ideal: v === undefined ? null : v, origem: 'empresa', alterado_em: '' }); } });
 }
 function parParaTexto() {
-  return toCSV(['codigo', 'item', 'unidade', 'consumo_ideal_semanal', 'consumo_ideal_diario', 'origem', 'alterado_em'],
-    C.ITENS.map(it => { const p = S.param.get(it.codigo) || {}; return { codigo: it.codigo, item: it.nome, unidade: it.unidade, consumo_ideal_semanal: fnum(p.ideal), consumo_ideal_diario: p.ideal === null || p.ideal === undefined ? '' : fnum(p.ideal / 7, 3), origem: p.origem, alterado_em: p.alterado_em }; }));
+  return toCSV(['codigo', 'item', 'unidade', 'consumo_ideal_semanal', 'consumo_ideal_diario', 'origem', 'alterado_em', 'alterado_por'],
+    T.ITENS.map(it => { const p = S.param.get(it.codigo) || {}; return { codigo: it.codigo, item: it.nome, unidade: it.unidade, consumo_ideal_semanal: fnum(p.ideal), consumo_ideal_diario: p.ideal === null || p.ideal === undefined ? '' : fnum(p.ideal / 7, 3), origem: p.origem, alterado_em: p.alterado_em, alterado_por: p.alterado_por || '' }; }));
 }
+function altDeTexto(txt) { S.alts = txt ? parseCSV(txt).filter(a => a.acao && a.codigo) : []; recalcT(); }
+function altParaTexto() { return toCSV(CAMPOS_ALT, S.alts); }
 function cabDeTexto(txt) { S.cab.clear(); if (txt) parseCSV(txt).forEach(r => S.cab.set(r.quinzena, { pob: pnum(r.media_pob), rancho: r.ultimo_rancho || '', auto: r.origem !== 'comissaria' })); }
 function cabParaTexto() { return toCSV(['quinzena', 'media_pob', 'ultimo_rancho', 'origem'], [...S.cab.entries()].sort().map(([q, v]) => ({ quinzena: q, media_pob: fnum(v.pob), ultimo_rancho: v.rancho, origem: v.auto === false ? 'comissaria' : 'app' }))); }
 
 let backupFeito = false;
 async function salvarTudo() {
-  await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+  await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto(), alt: altParaTexto() });
   if (!S.pasta || S.perm !== 'granted') { S.sujo = true; renderTopo(); return false; }
   try {
     const dBD = await subdir(PASTA_BD, true);
@@ -489,6 +2850,7 @@ async function salvarTudo() {
     await gravar(dBD, ARQ_BD, bdParaTexto());
     await gravar(dBD, ARQ_PAR, parParaTexto());
     await gravar(dBD, ARQ_CAB, cabParaTexto());
+    await gravar(dBD, ARQ_ALT, altParaTexto());
     S.sujo = false; renderTopo(); return true;
   } catch (e) { S.sujo = true; renderTopo(); toast('Erro ao gravar o BD na pasta: ' + e.message, 6000); return false; }
 }
@@ -501,7 +2863,7 @@ function importarCSV(nome, txt) {
   if (!linhas.length || !('data_contagem' in linhas[0]) || !('codigo' in linhas[0])) return { ok: false, erro: 'formato não reconhecido' };
   const imp = agora(); let novos = 0, conf = 0;
   linhas.forEach(l => {
-    const it = MAPA[l.codigo]; if (!it) return;
+    const it = T.MAPA[l.codigo]; if (!it) return;
     const status = l.status === 'nao_contado' ? 'nao_contado' : 'contado';
     const q = status === 'nao_contado' ? null : pnum(l.quantidade);
     const chave = k(l.data_contagem, l.codigo), ex = S.bd.get(chave);
@@ -537,7 +2899,8 @@ async function atualizar(manual) {
     if (!S.pasta) { if (manual) definirPasta(); return; }
     if (S.perm !== 'granted') { if (manual) await reconectar(); return; }
     const dBD = await subdir(PASTA_BD, true);
-    const [tb, tp, tc] = await Promise.all([lerTexto(dBD, ARQ_BD), lerTexto(dBD, ARQ_PAR), lerTexto(dBD, ARQ_CAB)]);
+    const [tb, tp, tc, ta] = await Promise.all([lerTexto(dBD, ARQ_BD), lerTexto(dBD, ARQ_PAR), lerTexto(dBD, ARQ_CAB), lerTexto(dBD, ARQ_ALT)]);
+    if (ta !== null) altDeTexto(ta);
     if (tb !== null) bdDeTexto(tb);
     parDeTexto(tp); cabDeTexto(tc);
     const arqs = await listarContagens();
@@ -554,7 +2917,7 @@ async function atualizar(manual) {
     }
     S.arquivos = arqs; await idb.set('assinaturas', vistos);
     S.ultimaAtual = agora();
-    if (nImp || tb === null || S.sujo) await salvarTudo(); else await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto() });
+    if (nImp || tb === null || S.sujo) await salvarTudo(); else await idb.set('cache', { bd: bdParaTexto(), par: parParaTexto(), cab: cabParaTexto(), alt: altParaTexto() });
     if (manual || nImp) toast(nImp ? `${nImp} arquivo(s) novo(s) importado(s)${nConf ? ` · ${nConf} divergência(s)` : ''}` : 'Nenhum arquivo novo na pasta.');
     if (erros.length) toast('Arquivos com formato não reconhecido: ' + erros.join(', '), 6000);
     montarQuinzenas(); render();
@@ -629,27 +2992,30 @@ function renderTopo() {
 }
 function renderTree() {
   const tot = g => g.itens.length;
-  $('#tree').innerHTML = [`<button class="nv ${S.grupo === 'TODOS' ? 'on' : ''}" data-g="TODOS">Todos <span class="n">${C.ITENS.length}</span></button>`]
-    .concat(C.GRUPOS.map(g => `<button class="nv ${S.grupo === g.id ? 'on' : ''}" data-g="${g.id}">${esc(g.nome.charAt(0) + g.nome.slice(1).toLowerCase())} <span class="n">${tot(g)}</span></button>`)).join('');
+  $('#tree').innerHTML = [`<button class="nv ${S.grupo === 'TODOS' ? 'on' : ''}" data-g="TODOS">Todos <span class="n">${T.ITENS.length}</span></button>`]
+    .concat(T.GRUPOS.map(g => `<button class="nv ${S.grupo === g.id ? 'on' : ''}" data-g="${g.id}">${esc(g.nome.charAt(0) + g.nome.slice(1).toLowerCase())} <span class="n">${tot(g)}</span></button>`)).join('');
 }
-function gruposFiltrados() { return S.grupo === 'TODOS' ? C.GRUPOS : C.GRUPOS.filter(g => g.id === S.grupo); }
+function gruposFiltrados() { return S.grupo === 'TODOS' ? T.GRUPOS : T.GRUPOS.filter(g => g.id === S.grupo); }
 function passaBusca(it) { if (!S.busca) return true; const n = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return n(it.nome).includes(n(S.busca)); }
 
 /* ====================== render: resumo ====================== */
+function info(t) { return `<span class="ii dir" tabindex="0" data-tip="${esc(t)}">i</span>`; }
+function infoC(t) { return `<span class="ii" tabindex="0" data-tip="${esc(t)}">i</span>`; }
+function itensDaQz(qz) { const cols = colunasExcel(qz), f = cols[cols.length - 1]; return T.ITENS.filter(it => (!it.desde || it.desde <= f) && (!it.ate || it.ate > qz.inicio)); }
 function kpisQuinzena(qz) {
   const dd = diasComDados(); const ate = qz.dias.filter(d => d <= hoje());
   const contados = ate.filter(d => dd.has(d)).length;
   let crit = 0, aten = 0, adj = 0, conf = 0, sus = 0;
-  C.ITENS.forEach(it => { const a = analisar(it.codigo, qz); if (a.nivel === 'crit') crit++; else if (a.nivel === 'warn') aten++; sus += a.sus.size; });
+  itensDaQz(qz).forEach(it => { const a = analisar(it.codigo, qz); if (a.nivel === 'crit') crit++; else if (a.nivel === 'warn') aten++; sus += a.sus.size; });
   S.bd.forEach(r => { if (qz.dias.includes(r.data)) { if (r.declarado !== r.contado && r.status !== 'nao_contado') adj++; if (r.conflito) conf++; } });
   const pct = ate.length ? Math.round(contados / ate.length * 100) : 0;
   return `<div class="kpis">
-    <div class="kpi"><b>${contados}/${ate.length}</b><span>dias contados até hoje · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
-    <div class="kpi ${crit ? 'crit' : ''}"><b>${crit}</b><span>autonomia &lt; ${LIM_CRIT} dias</span></div>
-    <div class="kpi ${aten ? 'warn' : ''}"><b>${aten}</b><span>autonomia &lt; ${LIM_ATEN} dias</span></div>
-    <div class="kpi ${adj ? 'warn' : ''}"><b>${adj}</b><span>valores ajustados pela comissaria</span></div>
-    <div class="kpi ${sus ? 'crit' : ''}"><b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
-    <div class="kpi ${conf ? 'warn' : ''}"><b>${conf}</b><span>divergências de reenvio</span></div></div>`;
+    <div class="kpi">${info('Dias da quinzena, até hoje, com pelo menos um CSV de contagem importado. A meta é 100%: uma contagem por dia.')}<b>${contados}/${ate.length}</b><span>dias contados até hoje · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="kpi ${crit ? 'crit' : ''}">${info(`Itens cujo estoque atual dura menos de ${LIM_CRIT} dias no ritmo de consumo real da quinzena (estoque ÷ consumo diário real). Priorizar no próximo pedido.`)}<b>${crit}</b><span>autonomia &lt; ${LIM_CRIT} dias</span></div>
+    <div class="kpi ${aten ? 'warn' : ''}">${info(`Itens com estoque para ${LIM_CRIT} a ${LIM_ATEN} dias no ritmo de consumo real. Acompanhar.`)}<b>${aten}</b><span>autonomia &lt; ${LIM_ATEN} dias</span></div>
+    <div class="kpi ${adj ? 'warn' : ''}">${info('Células em que a comissaria declarou um valor diferente do contado no celular. O valor original fica guardado no BD.')}<b>${adj}</b><span>valores ajustados pela comissaria</span></div>
+    <div class="kpi ${sus ? 'crit' : ''}">${info('Picos ou vales isolados: um dia 2,5× maior ou menor que os dois vizinhos. Normalmente é erro de digitação ou linha trocada. Ficam fora do cálculo de consumo até serem corrigidos.')}<b>${sus}</b><span>valores suspeitos (pico isolado)</span></div>
+    <div class="kpi ${conf ? 'warn' : ''}">${info('O mesmo dia chegou mais de uma vez (reenvio) com valores diferentes. Conferir em Importações e marcar como resolvido.')}<b>${conf}</b><span>divergências de reenvio</span></div></div>`;
 }
 async function checarVersao() {
   if (location.protocol !== 'file:') return; // a versão online já é sempre a mais recente
@@ -678,11 +3044,10 @@ function bannerPasta0() {
 function vQuinzena() {
   const qz = qzDeChave(S.qz), cols = colunasExcel(qz), dd = diasComDados();
   const cab = S.cab.get(S.qz) || {};
-  const tamanhos = C.GRUPOS.map(g => g.itens.filter(it => [...cols].some(d => reg(d, it.codigo))).length);
-  let html = bannerPasta() + kpisQuinzena(qz);
+    let html = bannerPasta() + kpisQuinzena(qz);
   html += `<div class="tools"><h2>${nomeQz(qz)}</h2>
     <span class="tag">POB <b class="mono">${cab.pob ?? '—'}</b></span><span class="tag">Último rancho <b class="mono">${cab.rancho ? D.br(cab.rancho, true) : '—'}</b></span>
-    <button class="btn sm" data-act="cab">Editar cabeçalho</button><span class="sp"></span>
+    <button class="btn sm" data-act="cab">Editar cabeçalho</button><button class="btn sm" data-act="itens">✎ Editar / adicionar itens</button><span class="sp"></span>
     <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}">
     <button class="btn" data-act="copiar">⧉ Copiar para o Excel</button>
     <button class="btn" data-act="csvQz">⇩ CSV da quinzena</button></div>`;
@@ -691,13 +3056,16 @@ function vQuinzena() {
   cols.forEach(d => { const fora = !qz.dias.includes(d); t += `<th title="${fora ? 'Dia do mês seguinte (coluna existente na planilha da empresa)' : ''}">${D.br(d, true).slice(0, 5)}<small>${dd.has(d) ? '●' : '○'}${fora ? ' ↗' : ''}</small></th>`; });
   t += `<th class="atu">Contagem<small>atual</small></th></tr></thead><tbody>`;
   gruposFiltrados().forEach(g => {
-    const its = g.itens.filter(passaBusca); if (!its.length) return;
+    const naQz = new Set(itensDaQz(qz).map(i => i.codigo));
+    const its = g.itens.filter(it => naQz.has(it.codigo) && passaBusca(it)); if (!its.length) return;
     t += `<tr class="grp"><td class="it">${esc(g.nome)}</td><td colspan="${cols.length + 3}"></td></tr>`;
     its.forEach(it => {
       const sus = analisar(it.codigo, qz).sus;
-      t += `<tr><td class="it" title="${esc(it.nome)}">${esc(it.nome)}</td><td class="un">${it.unidade}</td><td class="ant mono" style="padding:0 7px">${fnum(anteriorDe(qz, it.codigo))}</td>`;
+      const vig = it.desde ? ' · incluído em ' + D.br(it.desde) : it.ate ? ' · removido em ' + D.br(it.ate) : '';
+      t += `<tr><td class="it" title="${esc(it.nome + vig)}">${it.desde ? '<span class="tag novo">novo</span> ' : it.ate ? '<span class="tag">removido</span> ' : ''}${esc(it.nome)}</td><td class="un">${it.unidade}</td><td class="ant mono" style="padding:0 7px">${fnum(anteriorDe(qz, it.codigo))}</td>`;
       let prev = anteriorDe(qz, it.codigo);
       cols.forEach(d => {
+        if (!C.vale(it, d)) { t += `<td class="c fora" title="Fora da vigência do item${vig}">—</td>`; return; }
         const r = reg(d, it.codigo);
         if (!r) { t += `<td class="c vazio ${dd.has(d) ? '' : 'semdia'}" data-d="${d}" data-c="${it.codigo}">·</td>`; return; }
         if (r.status === 'nao_contado') { t += `<td class="c nc ${r.conflito ? 'conf' : ''}" data-d="${d}" data-c="${it.codigo}">NC</td>`; return; }
@@ -713,7 +3081,7 @@ function vQuinzena() {
   return html + t + leg;
 }
 function editarCelula(d, cod) {
-  const it = MAPA[cod], r = reg(d, cod);
+  const it = T.MAPA[cod], r = reg(d, cod);
   const corpo = r ? `
     <div class="row"><span class="tag u">${it.unidade}</span><span class="tag">contado no aparelho <b class="mono">${r.status === 'nao_contado' ? 'NC' : fnum(r.contado)}</b></span><span class="tag mono">${esc(r.arquivo_origem)}</span></div>
     ${r.conflito ? `<div class="banner" style="margin-top:10px"><b>Divergência</b><span>${esc(r.conflito)}</span></div>` : ''}
@@ -731,9 +3099,9 @@ function editarCelula(d, cod) {
     if (inp.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
     if (r) {
       if (v === null && r.status === 'nao_contado') { r.nota = nota; }
-      else { r.declarado = v; if (r.status === 'nao_contado' && v !== null) r.status = 'declarado'; r.nota = nota; r.revisado_em = agora(); }
+      else { r.declarado = v; if (r.status === 'nao_contado' && v !== null) r.status = 'declarado'; r.nota = nota; r.revisado_em = agora(); r.revisado_por = comissaria; }
     } else if (v !== null) {
-      S.bd.set(k(d, cod), { data: d, codigo: cod, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: null, declarado: v, status: 'declarado', media_pob: '', ultimo_rancho: '', arquivo_origem: 'manual', aparelho: '', gerado_em: '', importado_em: agora(), revisado_em: agora(), nota, conflito: '' });
+      S.bd.set(k(d, cod), { data: d, codigo: cod, grupo: it.grupoNome, item: it.nome, unidade: it.unidade, contado: null, declarado: v, status: 'declarado', media_pob: '', ultimo_rancho: '', arquivo_origem: 'manual', aparelho: '', gerado_em: '', importado_em: agora(), revisado_em: agora(), revisado_por: comissaria, nota, conflito: '' });
     }
     fecharDlg(); salvarDepois(); render();
   };
@@ -754,7 +3122,9 @@ function blocoExcel(qz) {
     v.push(fnum(atualDe(qz, cod)));
     out.push(v.join('\t'));
   }
-  return { tsv: out.join('\r\n'), linhaIni: min, colFim: qz.q === 1 ? 'T' : 'U' };
+  const novos = itensDaQz(qz).filter(it => it.novo);
+  const extras = novos.map(it => [it.nome, it.unidade, fnum(anteriorDe(qz, it.codigo))].concat(cols.map(d => { const x = reg(d, it.codigo); return !x || x.status === 'nao_contado' ? '' : fnum(x.declarado); }), [fnum(atualDe(qz, it.codigo))]).join('\t')).join('\r\n');
+  return { tsv: out.join('\r\n'), linhaIni: min, colFim: qz.q === 1 ? 'T' : 'U', extras };
 }
 async function copiarExcel() {
   const qz = qzDeChave(S.qz), b = blocoExcel(qz);
@@ -764,12 +3134,13 @@ async function copiarExcel() {
     <ol><li>Abra a aba <b class="mono">CURVA A-QUINZENA ${qz.q}</b>.</li><li>Clique na célula <b class="mono">D${b.linhaIni}</b> (Contagem anterior do primeiro item).</li><li>Cole com <b>Ctrl+V</b>. O bloco preenche de <span class="mono">D${b.linhaIni}</span> até <span class="mono">${b.colFim}78</span>: contagem anterior, todos os dias e a contagem atual, pulando as linhas de grupo.</li></ol>
     <p class="muted" style="font-size:12px">Se o Excel avisar sobre substituir dados, confirme. POB e último rancho (C2 e P2) continuam sendo preenchidos à mão.</p>
     <textarea style="width:100%;height:120px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)" readonly>${esc(b.tsv)}</textarea>
+    ${b.extras ? `<p><b>Itens adicionados</b> (não existem na planilha da empresa): inclua as linhas na aba e cole este bloco a partir da coluna B (item, unidade, anterior, dias, atual).</p><textarea style="width:100%;height:70px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)" readonly>${esc(b.extras)}</textarea>` : ''}
     <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
 }
 function baixar(nome, texto, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo || 'text/csv' })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 function csvQuinzena() {
   const qz = qzDeChave(S.qz);
-  const linhas = [...S.bd.values()].filter(r => qz.dias.includes(r.data)).sort((a, b) => a.data.localeCompare(b.data) || C.ITENS.indexOf(MAPA[a.codigo]) - C.ITENS.indexOf(MAPA[b.codigo])).map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
+  const linhas = [...S.bd.values()].filter(r => qz.dias.includes(r.data)).sort((a, b) => a.data.localeCompare(b.data) || T.ITENS.indexOf(T.MAPA[a.codigo]) - T.ITENS.indexOf(T.MAPA[b.codigo])).map(r => Object.assign({}, r, { contado: fnum(r.contado), declarado: fnum(r.declarado) }));
   baixar('CurvaA_SKV_' + S.qz + '.csv', toCSV(CAMPOS_BD, linhas));
 }
 function editarCab() {
@@ -779,6 +3150,86 @@ function editarCab() {
     <div class="fld"><label>Último rancho contabilizado</label><input type="date" id="cRan" value="${esc(c.rancho)}"></div>
     <div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cOk">Salvar</button></div>`);
   $('#cOk').onclick = () => { S.cab.set(S.qz, { pob: pnum($('#cPob').value), rancho: $('#cRan').value, auto: false }); fecharDlg(); salvarDepois(); render(); };
+}
+
+/* ====================== itens: editar / adicionar / remover (com log) ====================== */
+const UNIDADES = ['UN', 'KG', 'CX', 'PCT'];
+function novaAlt(o) {
+  const a = Object.assign({ id: 'ALT-' + Date.now().toString(36).toUpperCase(), grupo: '', nome: '', unidade: '', aviso: '', padrao: '', apos: '', vigencia: '', por: comissaria, em: agora(), motivo: '' }, o);
+  S.alts.push(a); recalcT(); salvarDepois(); montarQuinzenas(); render(); return a;
+}
+function dlgItens() {
+  const grupos = T.GRUPOS;
+  const linha = it => `<tr><td>${it.desde ? '<span class="tag novo">novo</span> ' : ''}${it.ate ? '<span class="tag">removido</span> ' : ''}${esc(it.nome)}${it.aviso ? ` <span class="tag warn">${esc(it.aviso)}</span>` : ''}</td><td class="mono muted">${esc(it.codigo)}</td><td class="mono">${it.unidade}</td><td class="mono muted">${it.desde ? 'desde ' + D.br(it.desde) : ''}${it.ate ? 'até ' + D.br(addDias(it.ate, -1)) : ''}</td>
+    <td style="white-space:nowrap">${it.ate ? '' : `<button class="btn sm" data-ied="${it.codigo}">Editar</button> <button class="btn sm" data-irm="${it.codigo}">Remover</button>`}</td></tr>`;
+  const log = S.alts.slice().reverse().map(a => `<tr><td class="mono" style="font-size:12px">${esc(a.em)}</td><td>${esc(a.por || '—')}</td><td>${{ adicionar: '<span class="tag ok">adicionou</span>', editar: '<span class="tag warn">editou</span>', remover: '<span class="tag crit">removeu</span>' }[a.acao] || esc(a.acao)}</td><td>${esc(a.nome || (T.MAPA[a.codigo] || {}).nome || a.codigo)} <span class="mono muted">${esc(a.codigo)}</span></td><td class="mono">${a.vigencia ? D.br(a.vigencia) : '—'}</td><td style="font-size:12px">${esc(a.motivo)}</td></tr>`).join('');
+  abrirDlg(`<h3><span>Itens da Curva A</span><span class="row"><button class="btn sm" data-act="listaCel">📱 Enviar lista aos celulares</button><button class="btn pri sm" data-act="itemNovo">+ Adicionar item</button></span></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">Item <b>adicionado</b> conta a partir da data de vigência; item <b>removido</b> deixa de contar a partir da vigência. Edições de nome, unidade e aviso valem para todas as datas. Toda alteração fica no log (<span class="mono">${PASTA_BD}/${ARQ_ALT}</span>) com a comissária e a data.</p>
+    <div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px"><table class="t" style="border:none"><thead><tr><th>Item</th><th>Código</th><th>UNI</th><th>Vigência</th><th></th></tr></thead><tbody>
+    ${grupos.map(g => `<tr><td colspan="5" style="background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600">${esc(g.nome)}</td></tr>` + g.itens.map(linha).join('')).join('')}</tbody></table></div>
+    <h3 style="font-size:15px;margin-top:16px">Log de alterações (${S.alts.length})</h3>
+    ${S.alts.length ? `<div style="max-height:24vh;overflow:auto;border:1px solid var(--line);border-radius:10px"><table class="t" style="border:none"><thead><tr><th>Quando</th><th>Comissária</th><th>Ação</th><th>Item</th><th>Vigência</th><th>Motivo</th></tr></thead><tbody>${log}</tbody></table></div>` : '<p class="muted">Nenhuma alteração até agora: lista original da planilha (66 itens).</p>'}
+    <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`, 'wide');
+}
+function formItem(modo, cod) {
+  if (!exigeComissaria()) return;
+  const it = cod ? T.MAPA[cod] : null, g0 = it ? it.grupo : (S.grupo !== 'TODOS' ? S.grupo : T.GRUPOS[0].id);
+  const optsApos = gid => (T.GRUPOS.find(g => g.id === gid) || T.GRUPOS[0]).itens.filter(x => !x.ate).map(x => `<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
+  const titulo = { novo: 'Adicionar item', editar: 'Editar item', remover: 'Remover item' }[modo];
+  let corpo = '';
+  if (modo === 'novo') corpo = `
+    <div class="fld"><label>Paiol / grupo</label><select id="fGr">${T.GRUPOS.map(g => `<option value="${g.id}" ${g.id === g0 ? 'selected' : ''}>${esc(g.nome)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Nome do item (como aparece no celular)</label><input id="fNome" placeholder="ex.: Leite Desnatado 1 L"></div>
+    <div class="row"><div class="fld" style="flex:1"><label>Unidade</label><select id="fUn">${UNIDADES.map(u => `<option>${u}</option>`).join('')}</select></div>
+      <div class="fld" style="flex:1"><label>Valor já preenchido no app (opcional)</label><input id="fPad" placeholder="ex.: 0"></div></div>
+    <div class="fld"><label>Aviso de contagem (opcional)</label><input id="fAv" placeholder="ex.: somar todas as marcas"></div>
+    <div class="fld"><label>Posição na lista: depois de</label><select id="fApos"><option value="">(no fim do grupo)</option>${optsApos(g0)}</select></div>
+    <div class="fld"><label>Vale a partir de (vigência)</label><input type="date" id="fVig" value="${hoje()}"></div>`;
+  if (modo === 'editar') corpo = `
+    <div class="fld"><label>Nome do item</label><input id="fNome" value="${esc(it.nome)}"></div>
+    <div class="row"><div class="fld" style="flex:1"><label>Unidade</label><select id="fUn">${UNIDADES.map(u => `<option ${u === it.unidade ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+      <div class="fld" style="flex:1"><label>Valor já preenchido no app</label><input id="fPad" value="${it.padrao === null ? '' : fnum(it.padrao)}"></div></div>
+    <div class="fld"><label>Aviso de contagem</label><input id="fAv" value="${esc(it.aviso)}"></div>`;
+  if (modo === 'remover') corpo = `<p><b>${esc(it.nome)}</b> deixa de aparecer no celular e de ser contado a partir da data abaixo. As contagens anteriores continuam no BD e na planilha.</p>
+    <div class="fld"><label>Deixa de valer em</label><input type="date" id="fVig" value="${hoje()}"></div>`;
+  abrirDlg(`<h3>${titulo}${it ? ` <span class="mono muted" style="font-size:13px">${esc(it.codigo)}</span>` : ''}</h3>${corpo}
+    <div class="fld"><label>Motivo (vai para o log)</label><input id="fMot" placeholder="ex.: novo item no contrato"></div>
+    <p class="muted" style="font-size:12px">Registrado por <b>${esc(comissaria)}</b>. Depois de salvar, use <b>Enviar lista aos celulares</b> para atualizar os aparelhos.</p>
+    <div class="btns"><button class="btn" data-act="itens">Voltar</button><button class="btn ${modo === 'remover' ? 'warn' : 'pri'}" id="fOk">${modo === 'remover' ? 'Remover' : 'Salvar'}</button></div>`);
+  if ($('#fGr')) $('#fGr').onchange = e => { $('#fApos').innerHTML = '<option value="">(no fim do grupo)</option>' + optsApos(e.target.value); };
+  $('#fOk').onclick = () => {
+    const mot = $('#fMot').value.trim();
+    if (modo === 'novo') {
+      const nome = $('#fNome').value.trim(); if (!nome) return toast('Informe o nome do item');
+      const gr = $('#fGr').value, pad = $('#fPad').value.trim();
+      if (pad && pnum(pad) === null) return toast('Valor preenchido inválido');
+      novaAlt({ acao: 'adicionar', codigo: C.proximoCodigo(S.alts, gr), grupo: gr, nome, unidade: $('#fUn').value, aviso: $('#fAv').value.trim(), padrao: pad, apos: $('#fApos').value, vigencia: $('#fVig').value || hoje(), motivo: mot });
+    } else if (modo === 'editar') {
+      const pad = $('#fPad').value.trim(); if (pad && pnum(pad) === null) return toast('Valor preenchido inválido');
+      novaAlt({ acao: 'editar', codigo: it.codigo, nome: $('#fNome').value.trim() || it.nome, unidade: $('#fUn').value, aviso: $('#fAv').value.trim(), padrao: pad, motivo: mot });
+    } else {
+      novaAlt({ acao: 'remover', codigo: it.codigo, vigencia: $('#fVig').value || hoje(), motivo: mot });
+    }
+    toast('Alteração registrada no log. Envie a lista aos celulares.', 4000); dlgItens();
+  };
+}
+/* Lista para os celulares: link com as alterações (o app guarda e aplica a vigência) */
+function linkLista() {
+  const K = ['acao', 'codigo', 'grupo', 'nome', 'unidade', 'aviso', 'padrao', 'apos', 'vigencia', 'em'];
+  const json = JSON.stringify({ t: agora(), a: S.alts.map(a => K.map(k => a[k] ?? '')) });
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return URL_SITE + '#lista=' + b64;
+}
+function dlgListaCel() {
+  const url = linkLista();
+  let svg = ''; try { const q = qrcode(0, 'L'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { svg = '<p class="muted">Link longo demais para QR Code: envie o link pelo WhatsApp.</p>'; }
+  abrirDlg(`<h3>Enviar lista de itens aos celulares</h3>
+    <div class="row" style="align-items:flex-start;gap:18px"><div style="width:240px;flex:none;background:#fff;padding:6px;border-radius:8px">${svg}</div>
+    <div><ol style="margin-top:0;padding-left:18px"><li><b>Mande o link</b> abaixo no grupo de WhatsApp dos paioleiros (botão Copiar).</li><li>No celular: <b>copiar o link</b> → abrir o app Curva A → ⚙ → <b>Atualizar lista de itens</b>.</li><li>No Android, também funciona ler o QR Code ao lado com a câmera.</li></ol>
+    <p class="muted" style="font-size:12px">O link leva a lista completa de alterações (${S.alts.length}). Celulares que não atualizarem continuam enviando a lista antiga; os itens novos aparecem como “·” na grade.</p></div></div>
+    <textarea readonly style="width:100%;height:70px;font-family:PlexM,monospace;font-size:11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)">${esc(url)}</textarea>
+    <div class="btns"><button class="btn" data-act="itens">Voltar</button><button class="btn pri" id="bCopLink">Copiar link</button></div>`);
+  $('#bCopLink').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch (e) { toast('Selecione o texto e copie com Ctrl+C'); } };
 }
 
 /* ====================== visão: indicadores ====================== */
@@ -794,7 +3245,7 @@ function spark(serie, w, h) {
 let filtroInd = 'todos';
 function vIndicadores() {
   const qz = qzDeChave(S.qz);
-  const an = C.ITENS.map(it => ({ it, a: analisar(it.codigo, qz) }));
+  const an = itensDaQz(qz).map(it => ({ it, a: analisar(it.codigo, qz) }));
   const cnt = { crit: 0, warn: 0, ok: 0, sem: 0 }; an.forEach(x => cnt[x.a.nivel]++);
   const acima = an.filter(x => x.a.acima !== null && x.a.acima > 1.2).length;
   let html = bannerPasta() + kpisQuinzena(qz);
@@ -803,7 +3254,7 @@ function vIndicadores() {
   html += `<div class="tools"><h2>Indicadores · ${nomeQz(qz)}</h2><span class="tag ${acima ? 'warn' : ''}">${acima} item(ns) consumindo &gt; 120% do ideal</span><span class="sp"></span>
     <select id="fInd" class="btn"><option value="todos">Todos os níveis</option>${seg.map(s => `<option value="${s[0]}" ${filtroInd === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}<option value="acima" ${filtroInd === 'acima' ? 'selected' : ''}>Acima do ideal</option></select>
     <input type="search" id="busca" placeholder="Buscar item…" value="${esc(S.busca)}"></div>`;
-  html += `<div class="hdrrow"><span>Item</span><span>Consumo período</span><span>Consumo/dia real × ideal</span><span>Autonomia real</span><span class="opt">Autonomia ideal</span><span class="opt">Ruptura prevista</span><span>Estoque</span></div><div class="cards">`;
+  html += `<div class="hdrrow"><span>Item</span><span>Consumo período${infoC('Soma das quedas de estoque entre contagens seguidas, desde a última contagem da quinzena anterior. Subidas (entradas) e valores suspeitos não entram.')}</span><span>Consumo/dia real × ideal${infoC('Real = consumo do período ÷ dias entre a primeira e a última contagem. Ideal = Consumo Ideal Semanal (aba Parâmetros) ÷ 7.')}</span><span>Autonomia real${infoC('Quantos dias o estoque atual dura no ritmo de consumo real.')}</span><span class="opt">Autonomia ideal${infoC('Quantos dias o estoque atual dura se o consumo seguir o ideal definido pela empresa.')}</span><span class="opt">Ruptura prevista${infoC('Data da última contagem + autonomia real: quando o item deve acabar se nada chegar.')}</span><span>Estoque</span></div><div class="cards">`;
   const ord = { crit: 0, warn: 1, ok: 2, sem: 3 };
   const lista = an.filter(x => gruposFiltrados().some(g => g.id === x.it.grupo) && passaBusca(x.it))
     .filter(x => filtroInd === 'todos' || (filtroInd === 'acima' ? x.a.acima !== null && x.a.acima > 1.2 : x.a.nivel === filtroInd))
@@ -825,32 +3276,45 @@ function vIndicadores() {
   return html;
 }
 function detalheItem(cod) {
-  const it = MAPA[cod];
+  const it = T.MAPA[cod];
   // série completa do BD
   const serie = [...S.bd.values()].filter(r => r.codigo === cod && r.status !== 'nao_contado' && r.declarado !== null).sort((a, b) => a.data.localeCompare(b.data)).map(r => ({ d: r.data, v: r.declarado }));
   const ult = serie.slice(-60);
   // consumo por mês
   const meses = {}; for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; const m = serie[i].d.slice(0, 7); meses[m] = meses[m] || { c: 0, e: 0 }; if (dv < 0) meses[m].c -= dv; else meses[m].e += dv; }
   const p = S.param.get(cod) || {};
-  abrirDlg(`<h3><span>${esc(it.nome)}</span><span class="tag u">${it.unidade}</span></h3>
-    <div class="panel" style="box-shadow:none"><h3 style="font-size:14px">Estoque declarado · últimos ${ult.length} registros</h3><div class="chart" id="chart">${grafico(ult, 760, 220)}<div class="tip" id="tip"></div></div>
+  const h = consumoHistorico(cod);
+  abrirDlg(`<h3><span style="font-size:22px">${esc(it.nome)}</span><span class="tag u">${it.unidade}</span></h3>
+    <div class="panel" style="box-shadow:none"><h3 style="font-size:16px">Estoque declarado · últimos ${ult.length} registros</h3><div class="chart" id="chart">${grafico(ult, 1400, 440)}<div class="tip" id="tip"></div></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>estoque</span><span><span style="color:var(--inc)">▲</span> entrada inferida</span></div></div>
     <table class="t"><thead><tr><th>Mês</th><th class="r">Consumo</th><th class="r">Entradas inferidas</th><th class="r">Ideal no mês (aprox.)</th></tr></thead><tbody>
     ${Object.entries(meses).sort().reverse().map(([m, v]) => `<tr><td class="mono">${m}</td><td class="r mono">${fnum(v.c, 1)}</td><td class="r mono">${fnum(v.e, 1)}</td><td class="r mono">${p.ideal ? fnum(p.ideal / 7 * 30, 0) : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sem histórico suficiente.</td></tr>'}
-    </tbody></table><div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
+    </tbody></table>
+    <div class="panel" style="box-shadow:none;margin-top:12px"><h3 style="font-size:15px">Como o consumo ideal é definido ${info('O ideal não é calculado pelo sistema: é um parâmetro da empresa. Ele pode ser revisto comparando com o consumo real médio abaixo.')}</h3>
+    <p style="margin:4px 0">O <b>Consumo Ideal Semanal</b> deste item é <b class="mono">${p.ideal === null || p.ideal === undefined ? '— (não definido)' : fnum(p.ideal) + ' ' + it.unidade}</b>, valor que vem da coluna “Consumo Ideal Semanal” da planilha da empresa. Ideal diário = semanal ÷ 7${p.ideal ? ' = <b class="mono">' + fnum(p.ideal / 7, 2) + '</b>' : ''}; ideal no mês ≈ diário × 30. Ele não depende do POB nem do histórico.</p>
+    <p style="margin:4px 0">Onde editar: aba <b>Parâmetros</b> (fica registrado quem alterou e quando). Para comparação, o <b>consumo real médio</b> de todo o histórico é <b class="mono">${h.semanal === null ? '— (histórico insuficiente)' : fnum(h.semanal, 1) + ' ' + it.unidade + '/semana'}</b>${h.dias ? ' (' + h.dias + ' dias de dados)' : ''}.</p>${p.alterado_em ? `<p class="muted" style="margin:4px 0;font-size:12px">Última alteração: ${esc(p.alterado_em)}${p.alterado_por ? ' por ' + esc(p.alterado_por) : ''}.</p>` : ''}</div>
+    <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`, 'wide');
   ligarTooltip(ult, it.unidade);
+}
+function consumoHistorico(cod) {
+  const bruta = [...S.bd.values()].filter(r => r.codigo === cod && r.status !== 'nao_contado' && r.declarado !== null).sort((a, b) => a.data.localeCompare(b.data)).map(r => ({ d: r.data, v: r.declarado }));
+  const sus = suspeitos(bruta), serie = bruta.filter(p => !sus.has(p.d));
+  let c = 0; for (let i = 1; i < serie.length; i++) { const dv = serie[i].v - serie[i - 1].v; if (dv < 0) c -= dv; }
+  const dias = serie.length > 1 ? difDias(serie[0].d, serie[serie.length - 1].d) : 0;
+  return { dias, semanal: dias >= 3 ? c / dias * 7 : null };
 }
 function grafico(serie, w, h) {
   if (serie.length < 2) return '<div class="empty">Histórico insuficiente para o gráfico.</div>';
-  const P = { l: 44, r: 10, t: 10, b: 24 }, iw = w - P.l - P.r, ih = h - P.t - P.b;
+  const P = { l: 56, r: 14, t: 14, b: 32 }, iw = w - P.l - P.r, ih = h - P.t - P.b, fs = w > 1000 ? 15 : 10;
   const vs = serie.map(p => p.v), mx = Math.max(...vs) * 1.08 || 1, d0 = serie[0].d, dn = difDias(d0, serie[serie.length - 1].d) || 1;
   const x = d => P.l + difDias(d0, d) / dn * iw, y = v => P.t + ih - v / mx * ih;
   let g = `<svg viewBox="0 0 ${w} ${h}" id="svgc">`;
-  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); g += `<line x1="${P.l}" x2="${w - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line2)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${fnum(v, 0)}</text>`; }
-  const passo = Math.max(1, Math.ceil(serie.length / 8));
-  serie.forEach((p, i) => { if (i % passo === 0) g += `<text x="${x(p.d)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="PlexM,monospace">${D.br(p.d, true).slice(0, 5)}</text>`; });
-  g += `<polyline points="${serie.map(p => x(p.d) + ',' + y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
-  serie.forEach((p, i) => { if (i && p.v > serie[i - 1].v) g += `<text x="${x(p.d)}" y="${y(p.v) - 7}" text-anchor="middle" font-size="10" fill="var(--inc)">▲</text>`; });
+  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, yy = y(v); g += `<line x1="${P.l}" x2="${w - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line2)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end" font-size="${fs}" fill="var(--muted)" font-family="PlexM,monospace">${fnum(v, 0)}</text>`; }
+  const passo = Math.max(1, Math.ceil(serie.length / (w > 1000 ? 14 : 8)));
+  serie.forEach((p, i) => { if (i % passo === 0) g += `<text x="${x(p.d)}" y="${h - 6}" text-anchor="middle" font-size="${fs}" fill="var(--muted)" font-family="PlexM,monospace">${D.br(p.d, true).slice(0, 5)}</text>`; });
+  g += `<polyline points="${serie.map(p => x(p.d) + ',' + y(p.v)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="${w > 1000 ? 3 : 2}" stroke-linejoin="round"/>`;
+  serie.forEach((p, i) => { if (i && p.v > serie[i - 1].v) g += `<text x="${x(p.d)}" y="${y(p.v) - 9}" text-anchor="middle" font-size="${fs}" fill="var(--inc)">▲</text>`; });
+  if (w > 1000) serie.forEach(p => { g += `<circle cx="${x(p.d)}" cy="${y(p.v)}" r="3.5" fill="var(--accent)"/>`; });
   g += `<line id="xh" y1="${P.t}" y2="${P.t + ih}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="xc" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" opacity="0"/>`;
   g += `<rect x="${P.l}" y="${P.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
   grafico._esc = { x, y, w };
@@ -874,13 +3338,13 @@ function ligarTooltip(serie, un) {
 
 /* ====================== visão: parâmetros ====================== */
 function vParametros() {
-  let html = bannerPasta() + `<div class="tools"><h2>Parâmetros · Consumo Ideal Semanal</h2><span class="muted">Definidos pela empresa · a comissaria pode alterar. Gravados em <span class="mono">${PASTA_BD}/${ARQ_PAR}</span>.</span></div>`;
-  html += `<table class="t"><thead><tr><th>Item</th><th>UNI</th><th class="r">Ideal semanal</th><th class="r">Ideal diário</th><th>Origem</th><th>Alterado em</th></tr></thead><tbody>`;
+  let html = bannerPasta() + `<div class="tools"><h2>Parâmetros · Consumo Ideal Semanal</h2><span class="muted">Definidos pela empresa · a comissaria pode alterar. “Real médio semanal” é calculado do histórico, para comparação. Gravados em <span class="mono">${PASTA_BD}/${ARQ_PAR}</span>.</span></div>`;
+ html += `<table class="t"><thead><tr><th>Item</th><th>UNI</th><th class="r">Ideal semanal${infoC('O que preencher: a quantidade que a empresa espera consumir por SEMANA, na unidade do item (UN, KG, CX ou PCT). Use vírgula para decimais (ex.: 12,5). Valor inicial = coluna “Consumo Ideal Semanal” da planilha da empresa. Altere só com orientação da empresa; deixe vazio se o item não tiver meta.')}</th><th class="r">Ideal diário</th><th class="r">Real médio semanal</th><th>Alterado em</th></tr></thead><tbody>`;
   gruposFiltrados().forEach(g => {
     html += `<tr><td colspan="6" style="background:var(--accent-soft);color:var(--accent);font-family:PlexC,sans-serif;font-weight:600">${esc(g.nome)}</td></tr>`;
     g.itens.filter(passaBusca).forEach(it => {
       const p = S.param.get(it.codigo) || {};
-      html += `<tr><td>${esc(it.nome)}</td><td class="mono muted">${it.unidade}</td><td class="r"><input data-par="${it.codigo}" value="${fnum(p.ideal)}" placeholder="—"></td><td class="r mono">${p.ideal ? fnum(p.ideal / 7, 2) : '—'}</td><td>${p.origem === 'comissaria' ? '<span class="tag warn">comissaria</span>' : '<span class="tag">empresa</span>'}</td><td class="mono muted">${esc(p.alterado_em)}</td></tr>`;
+      html += `<tr><td>${esc(it.nome)}</td><td class="mono muted">${it.unidade}</td><td class="r"><input data-par="${it.codigo}" value="${fnum(p.ideal)}" placeholder="—"></td><td class="r mono">${p.ideal ? fnum(p.ideal / 7, 2) : '—'}</td><td class="r mono muted">${(h => h.semanal === null ? '—' : fnum(h.semanal, 1))(consumoHistorico(it.codigo))}</td><td class="mono muted">${p.alterado_em ? esc(p.alterado_em) + (p.alterado_por ? ' · ' + esc(p.alterado_por) : '') : '—'}</td></tr>`;
     });
   });
   return html + '</tbody></table>';
@@ -947,7 +3411,7 @@ function render() {
   const b = $('#busca'); if (b) b.oninput = e => { S.busca = e.target.value; const p = e.target.selectionStart; render(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(p, p); };
   const fi = $('#fInd'); if (fi) fi.onchange = e => { filtroInd = e.target.value; render(); };
 }
-function abrirDlg(html) { $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
+function abrirDlg(html, cls) { $('#dlg').className = cls || ''; $('#dlgBody').innerHTML = html; $('#dlg').showModal(); }
 function fecharDlg() { $('#dlg').close(); }
 function dlgSemFS() {
   abrirDlg(`<h3>Importar arquivos</h3><p>Selecione os CSVs de contagem (pode selecionar vários) e, se existir, o arquivo <span class="mono">${ARQ_BD}</span> atual.</p><input type="file" id="fArq" multiple accept=".csv"><div class="btns"><button class="btn" data-close>Fechar</button></div>`);
@@ -962,7 +3426,7 @@ function dlgSemFS() {
 function ajuda() {
   abrirDlg(`<h3>Como funciona</h3>
   <ol><li>Quem conta envia o CSV do dia pelo WhatsApp corporativo.</li><li>A comissaria salva o arquivo na <b>pasta da Curva A</b> (a mesma sempre).</li><li>Esta página lembra a pasta e importa os arquivos novos sozinha: ao abrir, a cada ${AUTO_MIN} minutos e ao clicar em <b>Atualizar</b>.</li><li>Tudo vai para o banco de dados <span class="mono">${PASTA_BD}/${ARQ_BD}</span>, com cópia de segurança em <span class="mono">${PASTA_BD}/backup</span>.</li><li>Na grade da quinzena, clique em um valor para declarar o valor correto (o contado original fica guardado).</li><li><b>Copiar para o Excel</b> leva a quinzena inteira para a planilha da empresa com um Ctrl+V.</li></ol>
-  <p class="muted" style="font-size:12px">Ao reabrir a página, o navegador pode pedir para permitir o acesso à pasta. Escolha “Permitir em todas as visitas”. Versão ${VER} · lista v${C.VERSAO_LISTA}.</p>
+  <p class="muted" style="font-size:12px">Ao reabrir a página, o navegador pode pedir para permitir o acesso à pasta. Escolha “Permitir em todas as visitas”. Versão ${VER} · lista v${C.VERSAO_LISTA}.${S.alts.length} · Desenvolvido por Felipe Vitório.</p>
   <div class="btns"><button class="btn pri" data-close>Fechar</button></div>`);
 }
 
@@ -977,8 +3441,10 @@ document.addEventListener('click', e => {
   const card = t.closest('.card[data-item]'); if (card) return detalheItem(card.dataset.item);
   const fi = t.closest('[data-fi]'); if (fi) { filtroInd = filtroInd === fi.dataset.fi ? 'todos' : fi.dataset.fi; render(); return; }
   const rs = t.closest('[data-res]'); if (rs) { const r = S.bd.get(rs.dataset.res); if (r) r.conflito = ''; salvarDepois(); render(); return; }
+  const ie = t.closest('[data-ied]'); if (ie) return formItem('editar', ie.dataset.ied);
+  const ir = t.closest('[data-irm]'); if (ir) return formItem('remover', ir.dataset.irm);
   const a = t.closest('[data-act]'); if (!a) return;
-  ({ pasta: definirPasta, reconectar, copiar: copiarExcel, csvQz: csvQuinzena, cab: editarCab, impArq: dlgSemFS,
+  ({ pasta: definirPasta, reconectar, copiar: copiarExcel, itens: dlgItens, itemNovo: () => formItem('novo'), listaCel: dlgListaCel, csvQz: csvQuinzena, cab: editarCab, impArq: dlgSemFS,
      baixarBD: () => baixar(ARQ_BD, bdParaTexto()),
      resTodos: () => { abrirDlg(`<h3>Marcar todas como resolvidas?</h3><p>As divergências deixam de aparecer. Os valores declarados não mudam.</p><div class="btns"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okRes">Confirmar</button></div>`); $('#okRes').onclick = () => { S.bd.forEach(r => r.conflito = ''); fecharDlg(); salvarDepois(); render(); }; },
   }[a.dataset.act] || (() => {}))();
@@ -986,9 +3452,13 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const p = e.target.closest('[data-par]'); if (!p) return;
   const v = pnum(p.value); if (p.value.trim() !== '' && v === null) { toast('Valor inválido'); return; }
-  S.param.set(p.dataset.par, { ideal: v, origem: 'comissaria', alterado_em: agora() }); salvarDepois(); render();
+  S.param.set(p.dataset.par, { ideal: v, origem: 'comissaria', alterado_em: agora(), alterado_por: comissaria }); salvarDepois(); render();
 });
 $('#selQz').onchange = e => { S.qz = e.target.value; render(); };
+function renderCom() { const s2 = $('#selCom'); s2.value = comissaria; s2.closest('.chip').classList.toggle('vazio', !comissaria); }
+$('#selCom').onchange = e => { comissaria = e.target.value; try { localStorage.setItem('curvaA.g.comissaria', comissaria); } catch (x) {} renderCom(); toast(comissaria ? 'Comissária a bordo: ' + comissaria : 'Comissária não selecionada'); };
+renderCom();
+function exigeComissaria() { if (comissaria) return true; toast('Selecione no topo qual comissária está a bordo.', 4000); $('#selCom').focus(); return false; }
 $('#bAtualizar').onclick = () => atualizar(true);
 $('#bPasta').onclick = () => temFS ? definirPasta() : dlgSemFS();
 $('#chPasta').onclick = () => { if (S.pasta && S.perm !== 'granted') reconectar(); };
@@ -1003,7 +3473,7 @@ window.addEventListener('beforeunload', e => { if (S.sujo) { e.preventDefault();
 /* ====================== início ====================== */
 (async () => {
   const cache = await idb.get('cache');
-  if (cache) { bdDeTexto(cache.bd || ''); parDeTexto(cache.par); cabDeTexto(cache.cab); } else parDeTexto(null);
+  if (cache) { altDeTexto(cache.alt); bdDeTexto(cache.bd || ''); parDeTexto(cache.par); cabDeTexto(cache.cab); } else parDeTexto(null);
   await restaurarPasta();
   montarQuinzenas(); render();
   if (S.pasta && S.perm === 'granted') await atualizar(false);

@@ -50,7 +50,9 @@ header.top{background:var(--surface);padding:calc(env(safe-area-inset-top,0px) +
 .brand small{display:block;color:var(--muted);font-size:12px}
 .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--muted)}
 .iconbtn:active{transform:scale(.96)}
-.daterow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.helpc{position:relative;display:flex;flex-direction:column;align-items:center}
+.credit{position:absolute;top:40px;right:0;white-space:nowrap;font-size:9px;color:var(--muted);opacity:.75;letter-spacing:.2px}
+.daterow{display:flex;align-items:center;gap:8px;margin-top:16px}
 .daterow label{font-size:12px;color:var(--muted)}
 .daterow input[type=date]{flex:1;min-width:0;font:inherit;font-family:PlexM,monospace;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
 .pill{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
@@ -153,7 +155,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
     <div class="brand"><h1>Curva A · Contagem</h1><small>Skandi Vitória · rancho</small></div>
     <button class="iconbtn" id="bTema" aria-label="Tema claro/escuro">◐</button>
     <button class="iconbtn" id="bCab" aria-label="Cabeçalho">⚙</button>
-    <button class="iconbtn" id="bAjuda" aria-label="Instruções e legenda">?</button>
+    <div class="helpc"><button class="iconbtn" id="bAjuda" aria-label="Instruções e legenda">?</button><span class="credit">Desenvolvido por Felipe Vitório</span></div>
   </div>
   <div class="daterow">
     <label for="data">Contagem de</label>
@@ -219,8 +221,10 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   <ul>
     <li>Os dados ficam só neste aparelho. Não limpe os dados do navegador.</li>
     <li>Funciona sem internet depois de aberto a primeira vez.</li>
+    <li>Se a comissaria mandar um <b>link de lista de itens</b>, copie o link e toque em ⚙ → <b>Atualizar lista de itens</b>.</li>
   </ul>
   <div class="ver" id="ver"></div>
+  <div class="ver">Desenvolvido por Felipe Vitório</div>
 </div></dialog>
 
 <!-- Cabeçalho -->
@@ -230,6 +234,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
   <div class="fld"><label for="fPob">Média de POB</label><input id="fPob" inputmode="numeric" placeholder="ex.: 96"></div>
   <div class="fld"><label for="fRancho">Último rancho contabilizado</label><input id="fRancho" type="date"></div>
   <div class="fld"><label>Identificação deste aparelho</label><input id="fAp" disabled></div>
+  <div class="fld"><label>Lista de itens</label><button class="btn sec" id="bLista" type="button">Atualizar lista de itens (colar link da comissaria)</button></div>
   <div class="btns"><button class="btn pri" id="bCabOk">Salvar</button></div>
 </div></dialog>
 
@@ -248,7 +253,7 @@ dialog::backdrop{background:rgba(5,15,18,.45)}
 <script>
 (() => {
 'use strict';
-const APP_VER = '1.3.0';
+const APP_VER = '1.4.0';
 const C = window.CURVA_A, P = window.CurvaDatas;
 const KEY = 'curvaA.skv.v1';
 const $ = s => document.querySelector(s);
@@ -281,16 +286,19 @@ function cont(d) { return st.contagens[d]; }
 function contAtual(criar) {
   let c = st.contagens[data];
   if (!c && criar) {
-    c = st.contagens[data] = { itens: {}, pob: st.config.pob ?? null, ultimoRancho: st.config.ultimoRancho ?? null, versao: C.VERSAO_LISTA, atualizado: null };
+    c = st.contagens[data] = { itens: {}, pob: st.config.pob ?? null, ultimoRancho: st.config.ultimoRancho ?? null, versao: versaoLista(), atualizado: null };
   }
   return c;
 }
-const MAPA = Object.fromEntries(C.ITENS.map(i => [i.codigo, i]));
+/* lista de itens vigente na data da contagem (inclui alterações enviadas pela Gestão) */
+let L = C.efetiva(st.lista || [], data);
+function recalcLista() { L = C.efetiva(st.lista || [], data); if (grupoSel !== 'TODOS' && !L.GRUPOS.some(g => g.id === grupoSel)) grupoSel = 'TODOS'; }
+function versaoLista() { return C.VERSAO_LISTA + '.' + (st.lista || []).length; }
 // {q:number|null, nc:bool}; itens com "padrao" (ex.: lata = 0) já vêm preenchidos
 function val(d, cod) {
   const c = cont(d);
   if (c && c.itens[cod]) return c.itens[cod];
-  const it = MAPA[cod];
+  const it = L.MAPA[cod];
   return it && it.padrao !== null ? { q: it.padrao, nc: false } : null;
 }
 function ontem(cod) { const v = val(addDias(data, -1), cod); return v && !v.nc && v.q !== null ? v.q : null; }
@@ -325,7 +333,7 @@ function estado(it) {
 /* ---------- render ---------- */
 function renderTabs() {
   const el = $('#tabs');
-  const tabs = [{ id: 'TODOS', nome: 'Todos', itens: C.ITENS }].concat(C.GRUPOS);
+  const tabs = [{ id: 'TODOS', nome: 'Todos', itens: L.ITENS }].concat(L.GRUPOS);
   el.innerHTML = tabs.map(g => {
     const feitos = g.itens.filter(it => { const e = estado(it); return e === 'ok' || e === 'nc' || e === 'warn'; }).length;
     const curto = g.id === 'TODOS' ? 'Todos' : g.nome.split(' ')[0].replace('ÁGUA', 'Água').replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase());
@@ -335,8 +343,8 @@ function renderTabs() {
 }
 function renderResumo() {
   let ok = 0, nc = 0, al = 0;
-  C.ITENS.forEach(it => { const e = estado(it); if (e === 'ok') ok++; else if (e === 'nc') { nc++; } else if (e === 'warn') { al++; } });
-  const feitos = ok + nc + al, tot = C.ITENS.length, pct = Math.round(feitos / tot * 100);
+  L.ITENS.forEach(it => { const e = estado(it); if (e === 'ok') ok++; else if (e === 'nc') { nc++; } else if (e === 'warn') { al++; } });
+  const feitos = ok + nc + al, tot = L.ITENS.length, pct = Math.round(feitos / tot * 100);
   $('#kCont').textContent = feitos + '/' + tot; $('#kPct').textContent = pct + '%'; $('#kBar').style.width = pct + '%';
   $('#kNc').textContent = nc; $('#kAl').textContent = al;
   const c = cont(data);
@@ -363,7 +371,7 @@ function cardHtml(it) {
 }
 function renderLista() {
   const q = busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const grupos = grupoSel === 'TODOS' ? C.GRUPOS : C.GRUPOS.filter(g => g.id === grupoSel);
+  const grupos = grupoSel === 'TODOS' ? L.GRUPOS : L.GRUPOS.filter(g => g.id === grupoSel);
   let html = '';
   grupos.forEach(g => {
     const its = g.itens.filter(it => !q || it.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
@@ -373,7 +381,7 @@ function renderLista() {
   $('#lista').innerHTML = html || '<div class="empty">Nenhum item encontrado.</div>';
 }
 function atualizarCard(cod) {
-  const it = C.ITENS.find(i => i.codigo === cod);
+  const it = L.ITENS.find(i => i.codigo === cod);
   const old = document.querySelector(`.card[data-c="${cod}"]`);
   if (!old) return;
   const tmp = document.createElement('div'); tmp.innerHTML = cardHtml(it);
@@ -395,7 +403,7 @@ lista.addEventListener('change', e => {
   const n = parseNum(e.target.value);
   gravar(cod, { q: n === null ? null : n });
   // mantém foco: atualiza apenas classes/nota sem recriar o input focado
-  const card = e.target.closest('.card'); const est = estado(C.ITENS.find(i => i.codigo === cod));
+  const card = e.target.closest('.card'); const est = estado(L.ITENS.find(i => i.codigo === cod));
   card.className = 'card ' + (est === 'pend' ? '' : est);
   let nota = card.querySelector('.note');
   if (est === 'warn') { if (!nota) { nota = document.createElement('div'); nota.className = 'note'; card.appendChild(nota); } nota.textContent = Number.isNaN(n) ? 'Valor inválido' : 'Valor muito acima de ontem — confira a digitação'; }
@@ -436,12 +444,12 @@ $('#busca').addEventListener('input', e => { busca = e.target.value; renderLista
 $('#data').addEventListener('change', e => {
   if (!e.target.value) { e.target.value = data; return; }
   if (e.target.value > hojeIso()) { e.target.value = data; toast('Não é possível contar uma data futura.'); return; }
-  data = e.target.value; render();
+  data = e.target.value; recalcLista(); render();
 });
 
 /* ---------- validação ---------- */
-function pendentes() { return C.ITENS.filter(it => estado(it) === 'pend'); }
-function suspeitos() { return C.ITENS.filter(it => estado(it) === 'warn'); }
+function pendentes() { return L.ITENS.filter(it => estado(it) === 'pend'); }
+function suspeitos() { return L.ITENS.filter(it => estado(it) === 'warn'); }
 function dialogo(tit, txt, itens, botoes) {
   $('#vTit').firstChild.textContent = tit + ' ';
   $('#vTxt').textContent = txt;
@@ -485,10 +493,10 @@ function gerarCsv() {
   const ger = agoraLocal();
   const cab = ['data_contagem', 'codigo', 'grupo', 'item', 'unidade', 'quantidade', 'status', 'media_pob', 'ultimo_rancho', 'gerado_em', 'aparelho', 'versao_lista', 'versao_app'];
   const linhas = [cab.join(';')];
-  C.ITENS.forEach(it => {
+  L.ITENS.forEach(it => {
     const v = val(data, it.codigo) || {};
     const status = v.nc ? 'nao_contado' : 'contado';
-    linhas.push([data, it.codigo, it.grupoNome, it.nome, it.unidade, v.nc ? '' : fmt(v.q), status, c.pob ?? '', c.ultimoRancho ?? '', ger, st.config.aparelho, C.VERSAO_LISTA, APP_VER].map(csvCampo).join(';'));
+    linhas.push([data, it.codigo, it.grupoNome, it.nome, it.unidade, v.nc ? '' : fmt(v.q), status, c.pob ?? '', c.ultimoRancho ?? '', ger, st.config.aparelho, versaoLista(), APP_VER].map(csvCampo).join(';'));
   });
   return '﻿' + linhas.join('\r\n') + '\r\n';
 }
@@ -498,7 +506,7 @@ async function enviarCsv() {
     return dialogo('Itens sem valor', `Faltam ${pend.length} item(ns). Digite a quantidade (0 se zerado) ou marque NC.`, pend,
       [['Ir para o primeiro', 'pri', () => irPara(pend[0].codigo)]]);
   }
-  const inval = C.ITENS.filter(it => { const v = val(data, it.codigo); return v && !v.nc && Number.isNaN(v.q); });
+  const inval = L.ITENS.filter(it => { const v = val(data, it.codigo); return v && !v.nc && Number.isNaN(v.q); });
   if (inval.length) return dialogo('Valor inválido', 'Corrija os valores abaixo antes de enviar.', inval, [['Corrigir', 'pri', () => irPara(inval[0].codigo)]]);
   const sus = suspeitos();
   const seguir = async () => {
@@ -544,13 +552,33 @@ $('#seq').checked = st.config.seq !== false;
 $('#seq').onchange = e => { st.config.seq = e.target.checked; salvar(); toast(e.target.checked ? 'Preenchimento sequencial ativado' : 'Preenchimento sequencial desativado'); };
 $('#bCab').onclick = abrirCab;
 $('#bCsv').onclick = enviarCsv;
-$('#ver').textContent = 'App ' + APP_VER + ' · lista v' + C.VERSAO_LISTA + ' · aparelho ' + st.config.aparelho;
+$('#ver').textContent = 'App ' + APP_VER + ' · lista v' + versaoLista() + ' · aparelho ' + st.config.aparelho;
+
+/* ---------- lista de itens enviada pela Gestão (link ou código) ---------- */
+function receberLista(texto) {
+  const m = String(texto || '').match(/lista=([A-Za-z0-9_-]+)/); if (!m) return false;
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const K = ['acao', 'codigo', 'grupo', 'nome', 'unidade', 'aviso', 'padrao', 'apos', 'vigencia', 'em'];
+    const alts = (json.a || []).map(r => Object.fromEntries(K.map((k, i) => [k, r[i] ?? ''])).valueOf());
+    st.lista = alts; st.config.listaRecebida = json.t || ''; salvar(); recalcLista(); render();
+    toast('Lista de itens atualizada (' + alts.length + ' alteração(ões))');
+    return true;
+  } catch (e) { toast('Código da lista inválido'); return false; }
+}
+if (location.hash.includes('lista=')) { receberLista(location.hash); history.replaceState(null, '', location.pathname); }
+$('#bLista').onclick = async () => {
+  let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) {}
+  if (!receberLista(t)) { const v = prompt('Cole aqui o link da lista de itens enviado pela comissaria:'); if (v) receberLista(v); }
+};
 
 /* ---------- início ---------- */
 $('#data').value = data; $('#data').max = hojeIso();
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__curva = { st: () => st, setData: d => { data = d; $('#data').value = d; render(); }, salvar: () => salvar(), render };
+window.__curva = { st: () => st, setData: d => { data = d; $('#data').value = d; recalcLista(); render(); }, receberLista, salvar: () => salvar(), render };
 })();
 </script>
 </body>

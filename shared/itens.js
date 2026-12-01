@@ -108,5 +108,48 @@
     });
   });
 
-  g.CURVA_A = { VERSAO_LISTA, GRUPOS, ITENS, NAVIO: 'SKANDI VITÓRIA', EMPRESA: 'uniflex' };
+  /* ---------- Alterações da lista (feitas na Gestão) ----------
+   * alt = { id, acao: 'adicionar'|'editar'|'remover', codigo, grupo?, nome?, unidade?, aviso?, padrao?, apos?,
+   *         vigencia: 'AAAA-MM-DD', por, em, motivo }
+   * Regras: item ADICIONADO vale a partir da vigência; item REMOVIDO deixa de valer na vigência;
+   * EDIÇÃO (nome/unidade/aviso/valor padrão) vale para todas as datas e não muda as regras de contagem. */
+  function todas(alts) {
+    const grupos = GRUPOS.map(gr => ({ id: gr.id, nome: gr.nome, pagina: gr.pagina, itens: gr.itens.map(it => Object.assign({}, it, { desde: null, ate: null, novo: false })) }));
+    const acha = cod => { for (const gr of grupos) { const i = gr.itens.findIndex(x => x.codigo === cod); if (i >= 0) return [gr, i]; } return [null, -1]; };
+    (alts || []).slice().sort((a, b) => (a.em || '').localeCompare(b.em || '')).forEach(a => {
+      if (a.acao === 'adicionar') {
+        const gr = grupos.find(x => x.id === a.grupo) || grupos[grupos.length - 1];
+        if (acha(a.codigo)[0]) return;
+        const it = { codigo: a.codigo, nome: a.nome, unidade: a.unidade || 'UN', aviso: a.aviso || '', grupo: gr.id, grupoNome: gr.nome,
+          padrao: a.padrao === '' || a.padrao === undefined || a.padrao === null ? null : Number(String(a.padrao).replace(',', '.')), desde: a.vigencia, ate: null, novo: true };
+        const ia = a.apos ? gr.itens.findIndex(x => x.codigo === a.apos) : -1;
+        if (ia >= 0) gr.itens.splice(ia + 1, 0, it); else gr.itens.push(it);
+      } else {
+        const [gr, i] = acha(a.codigo); if (!gr) return;
+        const it = gr.itens[i];
+        if (a.acao === 'remover') it.ate = a.vigencia;
+        if (a.acao === 'editar') {
+          if (a.nome) it.nome = a.nome; if (a.unidade) it.unidade = a.unidade;
+          if (a.aviso !== undefined) it.aviso = a.aviso;
+          if (a.padrao !== undefined) it.padrao = a.padrao === '' || a.padrao === null ? null : Number(String(a.padrao).replace(',', '.'));
+        }
+      }
+    });
+    const itens = []; grupos.forEach(gr => gr.itens.forEach(it => itens.push(it)));
+    return { GRUPOS: grupos, ITENS: itens, MAPA: Object.fromEntries(itens.map(i => [i.codigo, i])) };
+  }
+  function vale(it, d) { return (!it.desde || d >= it.desde) && (!it.ate || d < it.ate); }
+  function efetiva(alts, d) {
+    const t = todas(alts);
+    const grupos = t.GRUPOS.map(gr => Object.assign({}, gr, { itens: gr.itens.filter(it => vale(it, d)) }));
+    const itens = []; grupos.forEach(gr => gr.itens.forEach(it => itens.push(it)));
+    return { GRUPOS: grupos, ITENS: itens, MAPA: Object.fromEntries(itens.map(i => [i.codigo, i])) };
+  }
+  function proximoCodigo(alts, grupo) {
+    const t = todas(alts); let n = 0;
+    t.ITENS.forEach(it => { const m = it.codigo.match(/^([A-Z]+)-(\d+)$/); if (m && m[1] === grupo) n = Math.max(n, +m[2]); });
+    return grupo + '-' + String(n + 1).padStart(2, '0');
+  }
+
+  g.CURVA_A = { VERSAO_LISTA, GRUPOS, ITENS, NAVIO: 'SKANDI VITÓRIA', EMPRESA: 'uniflex', todas, efetiva, vale, proximoCodigo };
 })(typeof window !== 'undefined' ? window : globalThis);
